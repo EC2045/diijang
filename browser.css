@@ -245,36 +245,43 @@ select, .utility input, textarea { padding: .35rem .5rem; border: 1px solid var(
 .page-loading { margin: 2rem auto; width: min(36rem, 100% - 2rem); color: var(--muted); }
 
 body[data-device=ring] {
-  --ring-band: #617887;
-  --ring-case: #b5c4c9;
-  --ring-edge: #1a2b47;
+  --ring-band: #5e7080;
+  --ring-case: #acbec5;
+  --ring-edge: #192d4d;
   --ring-status: #e5f7b5;
+  --band-length: clamp(1rem, 9dvh, 4.5rem);
   display: grid;
   place-items: center;
-  padding: 2.6rem .75rem;
-  background: radial-gradient(ellipse at 48% 35%, #eaf0e2, #9cacb8);
+  padding: var(--band-length) .6rem;
+  background: radial-gradient(ellipse at 50% 42%, #e7ebdf, #f3f0e8 72%);
 }
 body[data-device=ring] .device-shell {
   position: relative;
   isolation: isolate;
-  width: min(100%, 462px);
-  height: min(785px, calc(100dvh - 5.2rem));
-  min-height: 385px;
-  padding: .35rem;
-  border: .5rem solid var(--ring-case);
-  border-radius: 2.7rem;
-  box-shadow: 0 0 0 1px #627987, 0 22px 46px #172e4b43;
+  width: min(100%, 480px, max(270px, calc(100dvh - 2 * var(--band-length))));
+  aspect-ratio: 1;
+  padding: .24rem;
+  border: .56rem solid var(--ring-case);
+  border-radius: 13%;
+  box-shadow: 0 14px 38px #172e4b33;
   background: var(--ring-edge);
 }
-body[data-device=ring] .device-shell::before {
+body[data-device=ring] .device-shell::before,
+body[data-device=ring] .device-shell::after {
   content: '';
-  z-index: -1;
   position: absolute;
-  inset: -2.6rem 20%;
-  border-radius: 1.45rem;
-  background: repeating-linear-gradient(0deg, transparent 0 3px, #20395421 3px 4px),
-    linear-gradient(90deg, #4c6578, var(--ring-band) 18% 82%, #4c6578);
+  inset-inline: 13%;
+  height: var(--band-length);
+  background: var(--ring-band);
   pointer-events: none;
+}
+body[data-device=ring] .device-shell::before {
+  bottom: calc(100% + .5rem);
+  border-radius: 30% 30% 0 0 / 95% 95% 0 0;
+}
+body[data-device=ring] .device-shell::after {
+  top: calc(100% + .5rem);
+  border-radius: 0 0 30% 30% / 0 0 95% 95%;
 }
 body[data-device=ring] .device-status,
 body[data-device=ring] .device-dock {
@@ -283,7 +290,7 @@ body[data-device=ring] .device-dock {
   align-items: center;
   justify-content: space-between;
   flex: 0 0 auto;
-  padding: .5rem .9rem;
+  padding: .32rem .9rem;
   color: var(--ring-status);
   background: var(--ring-edge);
 }
@@ -295,11 +302,13 @@ body[data-device=ring] .device-dock { border-radius: 0 0 2rem 2rem; justify-cont
 .device-dock .icon:hover, body[data-device=ring] .device-dock .icon:focus-visible { background: #344c72; }
 body[data-device=ring] .chrome { position: relative; top: auto; flex: 0 0 auto; }
 body[data-device=ring] .toolbar, body[data-device=ring] .tab-strip { padding-inline: .4rem; }
-body[data-device=ring] .toolbar { gap: .05rem; }
+body[data-device=ring] .toolbar { gap: .05rem; padding-block: .25rem; }
+body[data-device=ring] .tab-strip { min-height: 36px; padding-top: .2rem; }
 body[data-device=ring] #home, body[data-device=ring] .connection { display: none; }
 body[data-device=ring] #screen {
   position: relative;
   overflow: auto;
+  overscroll-behavior: contain;
   min-height: 0;
   background: var(--background);
   container: ring-screen / inline-size;
@@ -312,15 +321,10 @@ body[data-device=ring] .site-mast a { text-align: right; }
 body[data-device=ring] .site-mast > span:last-child { display: none; }
 body[data-device=ring] .publications { grid-template-columns: 1fr; }
 body[data-device=ring] .home-shell { width: calc(100% - 1.2rem); margin-block: .7rem 1.6rem; }
-body[data-device=ring] .home-hero { display: block; min-height: 0; padding: 1.55rem .85rem; border-radius: 15px; }
+body[data-device=ring] .home-hero { display: block; min-height: 0; padding: 1rem .85rem; border-radius: 15px; }
 body[data-device=ring] .home-hero h1 { font-size: clamp(2.45rem, 14cqw, 4.1rem); }
 body[data-device=ring] .orbital { position: absolute; top: .4rem; right: -2rem; width: 62%; min-width: 0; opacity: .24; z-index: -1; }
 body[data-device=ring] .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body[data-device=ring] .quick-grid a { padding: .6rem; }
 
-@media (max-width: 540px), (max-height: 525px) {
-  body[data-device=ring] { padding: .6rem .35rem; }
-  body[data-device=ring] .device-shell { height: calc(100dvh - 1.2rem); border-width: .32rem; border-radius: 1.9rem; }
-  body[data-device=ring] .device-shell::before { display: none; }
-}
 body[data-device=ring] .try-ring { display: none; }
