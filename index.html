@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e8edf9">
+  <title>Diijang</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./browser.js"></script>
+</head>
+<body>
+  <header class="chrome">
+    <div class="tab-strip">
+      <span class="brand-icon" aria-hidden="true">D</span>
+      <div id="tabs" role="group" class="tabs"></div>
+      <button id="new-tab" type="button" class="icon add-tab" data-label="newTab">+</button>
+    </div>
+    <div class="toolbar">
+      <button id="back" type="button" class="icon" data-label="back">←</button>
+      <button id="forward" type="button" class="icon" data-label="forward">→</button>
+      <button id="reload" type="button" class="icon" data-label="reload">↻</button>
+      <button id="home" type="button" class="icon mobile-hide" data-label="home" aria-label="ホーム">⌂</button>
+      <form id="address-form" class="address-form" autocomplete="off" role="search">
+        <span aria-hidden="true">⌕</span>
+        <input id="address" type="text" inputmode="search" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+        <button id="mark" type="button" class="icon" data-label="mark" aria-pressed="false">☆</button>
+        <div id="suggestions" role="listbox" hidden></div>
+      </form>
+      <details id="menu" class="browser-menu">
+        <summary class="icon" data-label="menu">⋯</summary>
+        <div>
+          <button data-url="diijang://history" type="button" data-text="history"></button>
+          <button data-url="diijang://bookmarks" type="button" data-text="bookmarks"></button>
+          <button data-url="diijang://settings" type="button" data-text="settings"></button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main id="screen" tabindex="-1"></main>
+  <div class="connection"><span class="connection-dot"></span><span id="status"></span></div>
+  <noscript>Diijang には JavaScript が必要です。Diijang requires JavaScript.</noscript>
+</body>
+</html>

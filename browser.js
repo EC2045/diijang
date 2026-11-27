@@ -1,0 +1,420 @@
+import { HOME, SEARCH, dns, htmlLang, inputAddress, locale, resolve, search, searchUrl, sites, urlFor } from './network.js';
+import { enhancements } from './services.js';
+
+const japanese = {
+  newTab: '新しいタブ', close: 'タブを閉じる', back: '戻る', forward: '進む', reload: '再読み込み',
+  home: 'ホーム', address: 'アドレスまたは検索語を入力', mark: 'ブックマーク', menu: 'メニュー',
+  history: '閲覧履歴', bookmarks: 'ブックマーク', settings: '設定', search: '検索',
+  web: 'ウェブ', all: 'すべて', language: '言語', category: 'カテゴリ', results: '件の検索結果',
+  noResults: '一致するページがありません。', directory: 'サイト一覧', shortcuts: 'よく使うサイト',
+  satellite: '衛星リンク接続中', clear: '履歴を消去', remove: '削除', empty: 'まだ項目がありません。',
+  error: 'ページを開けません', dnsError: 'このドメインの登録がありません。',
+  pageError: 'このアドレスに対応するページが見つかりません。', visit: 'サイトのトップへ',
+  related: '関連サイト', articles: '掲載内容', appearance: '外観', light: 'ライト', dark: 'ダーク',
+  system: '端末に合わせる', restore: '前回のタブを復元', domains: 'ドメイン', provider: '標準検索',
+  openNew: '新しいタブで開く', fallback: 'メニューの翻訳がない箇所は日本語で表示されます。'
+};
+const english = {
+  newTab: 'New tab', close: 'Close tab', back: 'Back', forward: 'Forward', reload: 'Reload',
+  home: 'Home', address: 'Search or enter an address', mark: 'Bookmark', menu: 'Menu', history: 'History',
+  bookmarks: 'Bookmarks', settings: 'Settings', search: 'Search', web: 'Web', all: 'All',
+  language: 'Language', category: 'Category', results: 'search results', noResults: 'No matching pages.',
+  directory: 'Site directory', shortcuts: 'Quick links', satellite: 'Satellite link active', clear: 'Clear history',
+  remove: 'Remove', empty: 'No items yet.', error: 'This page could not be opened',
+  dnsError: 'This domain is not registered.', pageError: 'There is no page at this address.',
+  visit: 'Go to site home', related: 'Related sites', articles: 'Publications', appearance: 'Appearance',
+  light: 'Light', dark: 'Dark', system: 'Match device', restore: 'Restore previous tabs',
+  domains: 'Domains', provider: 'Default search', openNew: 'Open in new tab',
+  fallback: 'Menus without a translation are displayed in Japanese.'
+};
+const strings = { jp: japanese, en: english, ch: { search: '索世' }, sv: {} };
+const key = 'diijang.session.v1';
+const defaults = { language: 'jp', theme: 'light', restore: true };
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* Storage is optional. */ }
+const settings = { ...defaults, ...saved.settings };
+if (!Object.hasOwn(locale, settings.language)) settings.language = defaults.language;
+const makeTab = (address = HOME) => ({ entries: [address], cursor: 0 });
+let tabs = settings.restore && saved.tabs?.length ? saved.tabs : [makeTab()];
+let current = Math.min(saved.current || 0, tabs.length - 1);
+let history = saved.history || [];
+const bookmarks = saved.bookmarks || [];
+const screen = document.querySelector('#screen');
+const address = document.querySelector('#address');
+const suggestions = document.querySelector('#suggestions');
+const menu = document.querySelector('#menu');
+let selected = -1;
+let cleanup = null;
+
+const t = name => strings[settings.language][name] || japanese[name];
+const activeUrl = () => tabs[current].entries[tabs[current].cursor];
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+const anchor = (url, text, classes = '') => '<a class="' + classes + '" href="#' + encodeURIComponent(url) + '" data-url="' + esc(url) + '">' + text + '</a>';
+
+function persist() {
+  try {
+    localStorage.setItem(key, JSON.stringify({ settings, tabs, current, history, bookmarks }));
+  } catch { /* The current session still works when storage is disabled. */ }
+}
+
+function titleFor(url) {
+  const { special, site, page, query, missing } = resolve(url);
+  if (special) return t(({ [HOME]: 'newTab', 'diijang://history': 'history', 'diijang://bookmarks': 'bookmarks', 'diijang://settings': 'settings' })[special] || 'error');
+  return missing || !site ? '404' : page?.title || (query && site.host === 'hengonsha.ch' ? query + ' · 恒宮紗' : site.name);
+}
+
+function record(url) {
+  if (url.startsWith('diijang://') || history[0]?.url === url) return;
+  history = [{ url, at: Date.now() }, ...history].slice(0, 250);
+}
+
+function navigate(url, { newTab = false, background = false } = {}) {
+  if (newTab) {
+    tabs.push(makeTab(url));
+    if (!background) current = tabs.length - 1;
+  } else {
+    const tab = tabs[current];
+    if (activeUrl() !== url) {
+      tab.entries.splice(tab.cursor + 1, Infinity, url);
+      tab.cursor++;
+    }
+  }
+  record(url);
+  if (background) {
+    drawTabs();
+    persist();
+    return;
+  }
+  render();
+  screen.focus();
+}
+
+function step(direction) {
+  const tab = tabs[current];
+  const cursor = tab.cursor + direction;
+  if (cursor < 0 || cursor >= tab.entries.length) return;
+  tab.cursor = cursor;
+  record(activeUrl());
+  render();
+  screen.focus();
+}
+
+function openHash() {
+  if (!location.hash) return;
+  try {
+    const url = decodeURIComponent(location.hash.slice(1));
+    if (/^(https?:\/\/|diijang:\/\/)/.test(url)) {
+      navigate(inputAddress(url));
+    }
+  } catch { /* Ignore malformed fragments. */ }
+}
+
+function drawTabs() {
+  document.querySelector('#tabs').innerHTML = tabs.map((tab, index) => {
+    const url = tab.entries[tab.cursor];
+    const { site } = resolve(url);
+    return '<div class="tab ' + (index === current ? 'active' : '') + '">' +
+      '<button type="button" data-switch="' + index + '" aria-pressed="' + (index === current) + '" title="' + esc(titleFor(url)) + '">' +
+      '<span class="tab-dot" style="--dot:' + (site?.accent || '#6857db') + '"></span><span>' + esc(titleFor(url)) + '</span></button>' +
+      '<button type="button" class="tab-close" data-close="' + index + '" aria-label="' + esc(t('close')) + '">×</button></div>';
+  }).join('');
+}
+
+function searchForm(value = '', filters = '') {
+  const placeholder = settings.language === 'en' ? 'Search the web with Hengonsha' : '恒宮紗でウェブを検索';
+  return '<form class="web-search" role="search"><div class="search-line"><span aria-hidden="true">⌕</span>' +
+    '<input name="q" type="search" value="' + esc(value) + '" aria-label="' + esc(t('search')) + '" placeholder="' + placeholder + '" required>' +
+    '<button type="submit">' + t('search') + '</button></div>' + filters + '</form>';
+}
+
+const quickHosts = ['press.sl', 'weather.sl', 'market.sl', 'post.sl', 'lexicon.ch', 'monsanpas.sl'];
+const quickMarks = ['▤', '☀', '◈', '✉', '文', 'M'];
+const domainNames = {
+  ov: 'ONVA', sl: settings => settings.language === 'en' ? 'Waon Jinkoku' : '和温陣国',
+  jp: settings => settings.language === 'en' ? 'Japan' : '日本',
+  ch: settings => settings.language === 'en' ? 'Chiuchin' : '中国（家年）',
+  com: settings => settings.language === 'en' ? 'Commercial' : '商業',
+  org: settings => settings.language === 'en' ? 'Organisations' : '組織',
+  net: settings => settings.language === 'en' ? 'Networks' : 'ネットワーク',
+  usso: 'USSO', wac: 'WAC'
+};
+
+function siteList() {
+  return '<div class="directory-grid">' + sites.map(site =>
+    anchor(urlFor(site.host), '<strong>' + esc(site.name) + '</strong><span>' + site.host + '</span><small>' + esc(site.description) + '</small>')
+  ).join('') + '</div>';
+}
+
+function homePage() {
+  return '<div class="home-shell"><section class="home-hero">' +
+    '<div class="home-copy"><div class="maker">MONSANPAS <span>·</span> 大紗機山</div><h1>Diijang<span>.</span></h1>' +
+    '<p class="brand-reading">' + (settings.language === 'en' ? 'Diijang' : 'ディーヤング') + ' <span>／</span> 学日 <span>·</span> dhí ján</p>' +
+    searchForm() + '<div class="search-provider">' + anchor(SEARCH, '恒宮紗 <span>HENGONSHA</span>') + '</div></div>' +
+    '<div class="orbital" aria-hidden="true"><div class="globe"></div><div class="orbit one"></div><div class="orbit two"></div><div class="orbit three"></div><span class="star star-one"></span><span class="star star-two"></span><span class="star star-three"></span></div>' +
+    '</section><section class="quick-section"><div class="section-heading"><h2>' + t('shortcuts') + '</h2>' +
+    '<a href="#directory" class="directory-jump">' + t('directory') + ' ↓</a></div><div class="quick-grid">' +
+    quickHosts.map((host, index) => {
+      const site = dns.get(host);
+      return anchor(urlFor(host), '<i style="--tile:' + site.accent + '" aria-hidden="true">' + quickMarks[index] + '</i><strong>' + esc(site.name) + '</strong><small>' + host + '</small>');
+    }).join('') + '</div></section><details id="directory" class="directory"><summary>' + t('directory') + ' <span>' + sites.length + '</span></summary>' +
+    siteList() + '</details></div>';
+}
+
+function filter(name, choices, selected) {
+  return '<label>' + t(name) + '<select name="' + name + '"><option value="">' + t('all') + '</option>' +
+    choices.map(([value, caption]) => '<option value="' + esc(value) + '"' + (selected === value ? ' selected' : '') + '>' + esc(caption) + '</option>').join('') + '</select></label>';
+}
+
+function resultsPage(query) {
+  const params = new URL(activeUrl()).searchParams;
+  const language = params.get('language') || '';
+  const category = params.get('category') || '';
+  const choices = [...new Set(sites.map(site => site.category))].sort();
+  const filters = '<div class="filters">' + filter('language', Object.entries(locale), language) +
+    filter('category', choices.map(value => [value, value]), category) + '</div>';
+  const results = query ? search(query, { language, category }) : [];
+  return '<section class="search-page"><header><p>HENGONSHA · héi gòn shá</p><h1>恒宮紗</h1>' + searchForm(query || '', filters) +
+    '</header><div class="search-results">' + (query ? '<p class="result-count">' + results.length + ' ' + t('results') + '</p>' +
+    (results.length ? results.map(result => '<article lang="' + (result.site.language === 'en' ? 'en' : 'ja') + '"><small>' + esc(result.site.host) + ' · ' +
+      esc(result.site.name) + '</small><h2>' + anchor(result.address, esc(result.title)) + '</h2><p>' +
+      esc(result.body) + '</p></article>').join('') : '<p>' + t('noResults') + '</p>') :
+    '<div class="search-landing">' + anchor(urlFor('hengonsha.ch', 'about'), '恒宮紗 / Hengonsha') +
+      anchor(urlFor('hengonsha.ch', 'help'), settings.language === 'en' ? 'Search help' : '検索の使い方') + '</div>') + '</div></section>';
+}
+
+function sitePage(site, page) {
+  const siteText = site.language === 'en' ? english : japanese;
+  const pageLang = site.language === 'en' ? 'en' : 'ja';
+  const category = ({ 'ソフトウェア配布': 'Software', '研究': 'Research', '組織': 'Organisation', '時刻・暦': 'Time and calendar', 'ニュース': 'News', '企業': 'Company' })[site.category];
+  const mastCategory = pageLang === 'en' ? category || site.category : site.category;
+  const cover = site.layout === 'weather' && (!page || page.slug === 'forecast')
+    ? '<div class="weather-reading"><span aria-hidden="true">◔</span><div><strong>112.2 °M</strong><small>首都圏 · 11月28日 · WST±0</small></div></div>' : '';
+  return '<div class="site layout-' + site.layout + '" style="--accent:' + site.accent + '" lang="' + pageLang + '">' +
+    '<header class="site-mast"><span>' + esc(mastCategory) + '</span>' + anchor(urlFor(site.host), esc(site.name)) +
+    '<span>' + site.host + '</span></header><div class="site-content"><section class="site-heading"><p class="site-date">2045</p>' +
+    '<h1>' + esc(page?.title || site.name) + '</h1><p>' + esc(page?.body || site.description) + '</p>' + cover + '</section>' +
+    '<div id="enhancement"></div><section class="site-publications"><h2>' + siteText.articles + '</h2><div class="publications">' +
+    site.pages.filter(entry => entry !== page && !entry.slug.startsWith('word-')).map(entry =>
+      anchor(urlFor(site.host, entry.slug), '<strong>' + esc(entry.title) + '</strong><span>' + esc(entry.body) + '</span>')
+    ).join('') + '</div></section><footer><h2>' + siteText.related + '</h2><div>' +
+    site.links.map(host => anchor(urlFor(host), esc(dns.get(host).name))).join('') + '</div></footer></div></div>';
+}
+
+function itemList(items, kind) {
+  const listing = items.map(({ url, at }, index) => '<li>' + anchor(url, '<strong>' + esc(titleFor(url)) + '</strong><small>' + esc(url) + '</small>') +
+    (kind === 'bookmarks' ? '<button type="button" data-remove="' + index + '">' + t('remove') + '</button>' :
+      '<time datetime="' + new Date(at).toISOString() + '">' + new Date(at).toLocaleString(settings.language === 'en' ? 'en' : 'ja') + '</time>') + '</li>').join('');
+  return '<section class="internal"><h1>' + t(kind) + '</h1>' +
+    (kind === 'history' && items.length ? '<button type="button" id="clear-history">' + t('clear') + '</button>' : '') +
+    (listing ? '<ul>' + listing + '</ul>' : '<p>' + t('empty') + '</p>') + '</section>';
+}
+
+function settingsPage() {
+  const options = (entries, selected) => Object.entries(entries).map(([value, caption]) =>
+    '<option value="' + value + '"' + (value === selected ? ' selected' : '') + '>' + esc(caption) + '</option>').join('');
+  return '<section class="internal"><h1>' + t('settings') + '</h1><form id="settings-form">' +
+    '<label>' + t('language') + '<select name="language">' + options(locale, settings.language) + '</select></label>' +
+    (['ch', 'sv'].includes(settings.language) ? '<p>' + t('fallback') + '</p>' : '') +
+    '<label>' + t('appearance') + '<select name="theme">' + options({ light: t('light'), dark: t('dark'), system: t('system') }, settings.theme) + '</select></label>' +
+    '<label><input type="checkbox" name="restore"' + (settings.restore ? ' checked' : '') + '> ' + t('restore') + '</label></form>' +
+    '<p>' + t('provider') + ' · ' + anchor(SEARCH, '恒宮紗 / Hengonsha') + '</p><h2>' + t('domains') + '</h2><dl>' +
+    Object.entries(domainNames).map(([domain, name]) => '<dt>.' + domain + '</dt><dd>' + (typeof name === 'function' ? name(settings) : name) + '</dd>').join('') +
+    '</dl></section>';
+}
+
+function errorPage(url, site) {
+  return '<section class="internal error"><p>' + (site ? 'HTTP' : 'DNS') + ' / 404</p><h1>' + t('error') + '</h1><p>' +
+    t(site ? 'pageError' : 'dnsError') + '</p><code>' + esc(url) + '</code><p>' +
+    (site ? anchor(urlFor(site.host), t('visit')) : anchor(HOME, t('home'))) + '</p></section>';
+}
+
+function updateMark(url) {
+  const mark = document.querySelector('#mark');
+  const marked = bookmarks.some(item => item.url === url);
+  mark.textContent = marked ? '★' : '☆';
+  mark.disabled = url.startsWith('diijang://');
+  mark.setAttribute('aria-pressed', marked);
+}
+
+function render() {
+  cleanup?.();
+  cleanup = null;
+  hideSuggestions();
+  const url = activeUrl();
+  const { site, page, missing, query } = resolve(url);
+  document.documentElement.lang = htmlLang[settings.language];
+  document.documentElement.dataset.theme = settings.theme;
+  document.title = titleFor(url) + ' — Diijang';
+  document.querySelectorAll('[data-label]').forEach(element => {
+    const name = t(element.dataset.label);
+    element.setAttribute('aria-label', name);
+    element.title = name;
+  });
+  document.querySelectorAll('[data-text]').forEach(element => { element.textContent = t(element.dataset.text); });
+  document.querySelector('#status').textContent = t('satellite') + ' · WST±0';
+  address.placeholder = t('address');
+  address.setAttribute('aria-label', t('address'));
+  address.value = url === HOME ? '' : url;
+  document.querySelector('#back').disabled = tabs[current].cursor === 0;
+  document.querySelector('#forward').disabled = tabs[current].cursor === tabs[current].entries.length - 1;
+  updateMark(url);
+  drawTabs();
+  const internal = {
+    [HOME]: homePage, 'diijang://history': () => itemList(history, 'history'),
+    'diijang://bookmarks': () => itemList(bookmarks, 'bookmarks'), 'diijang://settings': settingsPage
+  };
+  screen.innerHTML = Object.hasOwn(internal, url) ? internal[url]() : !site || missing ? errorPage(url, site) :
+    site.host === 'hengonsha.ch' && !page ? resultsPage(query) : sitePage(site, page);
+  const target = document.querySelector('#enhancement');
+  if (target && Object.hasOwn(enhancements, site.host)) cleanup = enhancements[site.host](target, site, page);
+  const hash = '#' + encodeURIComponent(url);
+  if (location.hash !== hash) window.history.replaceState(null, '', location.pathname + location.search + hash);
+  window.scrollTo(0, 0);
+  persist();
+}
+
+function hideSuggestions() {
+  suggestions.hidden = true;
+  address.setAttribute('aria-expanded', 'false');
+  address.removeAttribute('aria-activedescendant');
+  selected = -1;
+}
+
+function showSuggestions() {
+  const value = address.value.trim();
+  if (!value || value === activeUrl()) return hideSuggestions();
+  const matches = search(value, { limit: 5 });
+  const choices = [{ address: inputAddress(value), title: value, hint: inputAddress(value).startsWith(SEARCH + '?') ? t('search') : t('visit') },
+    ...matches.map(result => ({ address: result.address, title: result.title, hint: result.site.host }))];
+  suggestions.innerHTML = choices.map((choice, index) => '<div role="option" id="suggestion-' + index + '" aria-selected="false" data-choice="' +
+    esc(choice.address) + '"><span>' + esc(choice.title) + '</span><small>' + esc(choice.hint) + '</small></div>').join('');
+  selected = -1;
+  suggestions.hidden = false;
+  address.setAttribute('aria-expanded', 'true');
+}
+
+address.addEventListener('input', event => { if (!event.isComposing) showSuggestions(); });
+address.addEventListener('compositionend', showSuggestions);
+address.addEventListener('blur', hideSuggestions);
+address.addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape' && !suggestions.hidden) {
+    event.stopPropagation();
+    hideSuggestions();
+  }
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key) || suggestions.hidden) return;
+  event.preventDefault();
+  const items = [...suggestions.children];
+  selected = selected < 0 ? (event.key === 'ArrowDown' ? 0 : items.length - 1) :
+    (selected + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+  items.forEach((item, index) => item.setAttribute('aria-selected', index === selected));
+  address.setAttribute('aria-activedescendant', items[selected].id);
+});
+suggestions.addEventListener('pointerdown', event => { if (event.target.closest('[data-choice]')) event.preventDefault(); });
+suggestions.addEventListener('click', event => {
+  const choice = event.target.closest('[data-choice]');
+  if (choice) navigate(choice.dataset.choice);
+});
+
+document.querySelector('#address-form').addEventListener('submit', event => {
+  event.preventDefault();
+  navigate(selected >= 0 && !suggestions.hidden ? suggestions.children[selected].dataset.choice : inputAddress(address.value));
+});
+
+function submitSearch(form) {
+  const values = new FormData(form);
+  const query = values.get('q').trim();
+  if (!query) return;
+  const url = new URL(searchUrl(query));
+  for (const field of ['language', 'category']) {
+    if (values.get(field)) url.searchParams.set(field, values.get(field));
+  }
+  navigate(url.href);
+}
+
+screen.addEventListener('submit', event => {
+  if (!event.target.matches('.web-search')) return;
+  event.preventDefault();
+  submitSearch(event.target);
+});
+screen.addEventListener('change', event => {
+  if (event.target.closest('#settings-form')) {
+    settings[event.target.name] = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
+    const name = event.target.name;
+    render();
+    document.querySelector('#settings-form [name="' + name + '"]').focus();
+  }
+});
+
+function closeTab(index) {
+  tabs.splice(index, 1);
+  if (!tabs.length) tabs.push(makeTab());
+  current = Math.min(current - Number(index < current), tabs.length - 1);
+  render();
+}
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('[data-url]');
+  if (link) {
+    event.preventDefault();
+    menu.open = false;
+    navigate(link.dataset.url, { newTab: event.metaKey || event.ctrlKey || event.shiftKey, background: (event.metaKey || event.ctrlKey) && !event.shiftKey });
+    return;
+  }
+  const button = event.target.closest('button');
+  if (!button) {
+    if (!event.target.closest('#menu')) menu.open = false;
+    if (event.target.closest('.directory-jump')) {
+      event.preventDefault();
+      const directory = document.querySelector('#directory');
+      directory.open = true;
+      directory.scrollIntoView();
+    }
+    return;
+  }
+  if ('switch' in button.dataset) {
+    current = Number(button.dataset.switch);
+    render();
+  }
+  if ('close' in button.dataset) closeTab(Number(button.dataset.close));
+  if ('remove' in button.dataset) {
+    bookmarks.splice(Number(button.dataset.remove), 1);
+    render();
+  }
+  const actions = {
+    'new-tab': () => { navigate(HOME, { newTab: true }); address.focus(); },
+    home: () => navigate(HOME), back: () => step(-1), forward: () => step(1), reload: render,
+    'clear-history': () => { history = []; render(); },
+    mark: () => {
+      const url = activeUrl();
+      const index = bookmarks.findIndex(item => item.url === url);
+      if (index === -1) bookmarks.unshift({ url });
+      else bookmarks.splice(index, 1);
+      updateMark(url);
+      persist();
+    }
+  };
+  if (Object.hasOwn(actions, button.id)) actions[button.id]();
+});
+document.addEventListener('auxclick', event => {
+  const link = event.target.closest('a[data-url]');
+  if (event.button === 1 && link) {
+    event.preventDefault();
+    navigate(link.dataset.url, { newTab: true, background: true });
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.isComposing) return;
+  if (event.key.toLowerCase() === 'l') {
+    event.preventDefault();
+    address.focus();
+    address.select();
+  }
+});
+
+window.addEventListener('hashchange', openHash);
+if (location.hash && location.hash !== '#' + encodeURIComponent(activeUrl())) openHash();
+render();
