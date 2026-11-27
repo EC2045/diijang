@@ -1,4 +1,4 @@
-import { urlFor } from './network.js';
+import { urlFor } from './network.js?v=shellvail';
 
 function save(key, value) {
   try { localStorage.setItem('diijang.' + key, value); } catch { /* Keep the page usable in private sessions. */ }

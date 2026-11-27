@@ -19,18 +19,26 @@
           "答えるとき",
           "Ja’t と No’t は質問への短い返事です。相手に聞き返したいときは、一語で答えたあとに聞き取れなかった語を確認すると会話を続けやすくなります。"
         ]
-      ]
+      ],
+      "sv": {
+        "title": "Ja't / No't",
+        "body": "Je si Ja't. / Je si No't."
+      }
     },
     {
       "slug": "examples",
       "title": "Je si aet Apke.",
-      "body": "「私はりんごを食べる」。読み書きの例として、Je si no ren.（私は行かない）も参照できます。",
+      "body": "「私はりんごを食べる」。読み書きの例として、Je si no ren.（私は走らない）も参照できます。",
       "sections": [
         [
           "例文の語順",
           "Je si aet Apke. では、行動する人の Je が先に、りんごを表す Apke が後ろに現れます。否定の例 Je si no ren. では no が動詞 ren の前に来ます。"
         ]
-      ]
+      ],
+      "sv": {
+        "title": "Je si aet Apke.",
+        "body": "Je si aet Apke lo. Je si no ren."
+      }
     }
   ]
 }

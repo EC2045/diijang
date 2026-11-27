@@ -19,7 +19,11 @@
           "読み方・拼音",
           "家年語での拼音は héi gòn shá、日本語では「つねみやさ」、国際名称は Hengonsha です。この名前で検索すると、サイトの使い方や表記を確認できます。"
         ]
-      ]
+      ],
+      "sv": {
+        "title": "Hengonsha de sinlan",
+        "body": "La sinlan si Hengonsha."
+      }
     },
     {
       "slug": "help",
@@ -30,7 +34,11 @@
           "検索語を組み合わせる",
           "「気温 112.2」のように空白で区切ると、両方の語を含むページが見つかります。結果を絞る場合は検索欄の下にある言語やカテゴリを選び、もう一度検索してください。"
         ]
-      ]
+      ],
+      "sv": {
+        "title": "Hengonsha de banza",
+        "body": "Che si look “学人” lo Hengonsha nar. Che Mala si look “dhí soú” lo."
+      }
     }
   ]
 }

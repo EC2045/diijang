@@ -328,3 +328,6 @@ body[data-device=ring] .quick-grid { grid-template-columns: repeat(2, minmax(0, 
 body[data-device=ring] .quick-grid a { padding: .6rem; }
 
 body[data-device=ring] .try-ring { display: none; }
+
+.translated-summary { padding: .55rem .75rem; border-inline-start: 3px solid var(--accent); background: var(--background); }
+.translated-summary span, .original-title { color: var(--muted); font-size: .85rem; }

@@ -22,13 +22,13 @@ for (const [host, site] of sources) {
 
   entries.push({ host, title: name, body: description, aliases });
   const slugs = new Set();
-  for (const { slug, title, body, sections = [], symbol } of pages) {
+  for (const { slug, title, body, sections = [], symbol, sv } of pages) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slugs.has(slug)) throw new Error('Invalid slug: ' + host + '/' + slug);
     slugs.add(slug);
     const passages = sections.map(([title, text]) => title + ' — ' + text);
     const keywords = [...aliases];
     if (symbol) keywords.push(symbol.id, symbol.reading, symbol.credit, (symbol.example || '').replace('{mark}', ' '));
-    entries.push({ host, slug, title, body, ...(passages.length && { passages }), ...(keywords.length && { keywords }) });
+    entries.push({ host, slug, title, body, ...(passages.length && { passages }), ...(keywords.length && { keywords }), ...(sv && { sv }) });
   }
 }
 

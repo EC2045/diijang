@@ -30,7 +30,10 @@
           "一つの観測に残すもの",
           "撮影時刻と媒体を記し、手書きの場合は筆記具も分かる範囲で記録します。似ている記号が複数あるときは、線の始点、下の点や輪、字の置かれた位置を比べます。判断が付かない場合には候補の記録番号を併記します。"
         ]
-      ]
+      ],
+      "sv": {
+        "title": "Simbol-Huu de mem"
+      }
     },
     {
       "slug": "sym-001",
@@ -57,6 +60,10 @@
           "sym-002",
           "sym-005"
         ]
+      },
+      "sv": {
+        "title": "Kueschen",
+        "body": "La simbol si kueschen. Ie si heab japan piriod."
       }
     },
     {
@@ -110,6 +117,10 @@
           "sym-006",
           "sym-016"
         ]
+      },
+      "sv": {
+        "title": "Lonshon",
+        "body": "La simbol si lonshon. Ie si heab japan piriod."
       }
     },
     {
@@ -136,6 +147,10 @@
           "sym-004",
           "sym-016"
         ]
+      },
+      "sv": {
+        "title": "Lenpar lonshon",
+        "body": "Che si usa la simbol lo, if Che si lenpar."
       }
     },
     {

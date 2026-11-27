@@ -1,12 +1,13 @@
-import { HOME, SEARCH, dns, htmlLang, inputAddress, locale, loadSite, resolve, search, searchUrl, sites, urlFor } from './network.js';
-import { enhancements } from './services.js';
+import { HOME, SEARCH, dns, htmlLang, inputAddress, locale, loadSite, resolve, search, searchUrl, sites, urlFor } from './network.js?v=shellvail';
+import { enhancements } from './services.js?v=shellvail';
+import { shellvail } from './shellvail.js';
 
 const japanese = {
   newTab: '新しいタブ', close: 'タブを閉じる', back: '戻る', forward: '進む', reload: '再読み込み',
   home: 'ホーム', address: 'アドレスまたは検索語を入力', mark: 'ブックマーク', menu: 'メニュー',
   history: '閲覧履歴', bookmarks: 'ブックマーク', settings: '設定', search: '検索',
   web: 'ウェブ', all: 'すべて', language: '言語', category: 'カテゴリ', results: '件の検索結果',
-  noResults: '一致するページがありません。', shortcuts: 'よく使うサイト',
+  noResults: '一致するページがありません。', shortcuts: 'よく使うサイト', searchPlaceholder: '恒宮紗でウェブを検索', searchHelp: '検索の使い方',
   satellite: '衛星リンク接続中', clear: '履歴を消去', remove: '削除', empty: 'まだ項目がありません。',
   error: 'ページを開けません', dnsError: 'このドメインの登録がありません。',
   pageError: 'このアドレスに対応するページが見つかりません。', visit: 'サイトのトップへ',
@@ -20,7 +21,7 @@ const english = {
   home: 'Home', address: 'Search or enter an address', mark: 'Bookmark', menu: 'Menu', history: 'History',
   bookmarks: 'Bookmarks', settings: 'Settings', search: 'Search', web: 'Web', all: 'All',
   language: 'Language', category: 'Category', results: 'search results', noResults: 'No matching pages.',
-  shortcuts: 'Quick links', satellite: 'Satellite link active', clear: 'Clear history',
+  shortcuts: 'Quick links', searchPlaceholder: 'Search the web with Hengonsha', searchHelp: 'Search help', satellite: 'Satellite link active', clear: 'Clear history',
   remove: 'Remove', empty: 'No items yet.', error: 'This page could not be opened',
   dnsError: 'This domain is not registered.', pageError: 'There is no page at this address.',
   visit: 'Go to site home', related: 'Related sites', articles: 'Publications', appearance: 'Appearance',
@@ -29,7 +30,7 @@ const english = {
   domains: 'Domains', provider: 'Default search', openNew: 'Open in new tab',
   fallback: 'Menus without a translation are displayed in Japanese.'
 };
-const strings = { jp: japanese, en: english, ch: { search: '索世' }, sv: {} };
+const strings = { jp: japanese, en: english, ch: { search: '索世' }, sv: shellvail };
 const key = 'diijang.session.v1';
 const defaults = { language: 'jp', theme: 'light', restore: true, device: 'desktop' };
 let saved = {};
@@ -37,6 +38,7 @@ try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* Storage 
 const settings = { ...defaults, ...saved.settings };
 const initialView = new URLSearchParams(location.search).get('view');
 if (['desktop', 'ring'].includes(initialView)) settings.device = initialView;
+if (new URLSearchParams(location.search).get('lang') === 'sv') settings.language = 'sv';
 if (!Object.hasOwn(locale, settings.language)) settings.language = defaults.language;
 const makeTab = (address = HOME) => ({ entries: [address], cursor: 0 });
 let tabs = settings.restore && saved.tabs?.length ? saved.tabs : [makeTab()];
@@ -51,7 +53,9 @@ let selected = -1;
 let cleanup = null;
 let renderVersion = 0;
 
-const t = name => strings[settings.language][name] || japanese[name];
+const t = name => strings[settings.language][name] ?? japanese[name];
+const svLang = htmlLang.sv;
+const localTitle = entry => settings.language === 'sv' ? entry.sv?.title || entry.title : entry.title;
 const activeUrl = () => tabs[current].entries[tabs[current].cursor];
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -67,7 +71,7 @@ function persist() {
 function titleFor(url) {
   const { special, site, page, query, missing } = resolve(url);
   if (special) return t(({ [HOME]: 'newTab', 'diijang://history': 'history', 'diijang://bookmarks': 'bookmarks', 'diijang://settings': 'settings' })[special] || 'error');
-  return missing || !site ? '404' : page?.title || (query && site.host === 'hengonsha.ch' ? query + ' · 恒宮紗' : site.name);
+  return missing || !site ? '404' : (page && localTitle(page)) || (query && site.host === 'hengonsha.ch' ? query + ' · 恒宮紗' : site.name);
 }
 
 function record(url) {
@@ -128,7 +132,7 @@ function drawTabs() {
 }
 
 function searchForm(value = '', filters = '') {
-  const placeholder = settings.language === 'en' ? 'Search the web with Hengonsha' : '恒宮紗でウェブを検索';
+  const placeholder = esc(t('searchPlaceholder'));
   return '<form class="web-search" role="search"><div class="search-line"><span aria-hidden="true">⌕</span>' +
     '<input name="q" type="search" value="' + esc(value) + '" aria-label="' + esc(t('search')) + '" placeholder="' + placeholder + '" required>' +
     '<button type="submit">' + t('search') + '</button></div>' + filters + '</form>';
@@ -175,10 +179,10 @@ function resultsPage(query) {
   return '<section class="search-page"><header><p>HENGONSHA · héi gòn shá</p><h1>恒宮紗</h1>' + searchForm(query || '', filters) +
     '</header><div class="search-results">' + (query ? '<p class="result-count">' + results.length + ' ' + t('results') + '</p>' +
     (results.length ? results.map(result => '<article lang="' + (result.site.language === 'en' ? 'en' : 'ja') + '"><small>' + esc(result.site.host) + ' · ' +
-      esc(result.site.name) + '</small><h2>' + anchor(result.address, esc(result.title)) + '</h2><p>' +
+      esc(result.site.name) + '</small><h2>' + anchor(result.address, (settings.language === 'sv' && result.sv ? '<span lang="' + svLang + '">' + esc(localTitle(result)) + '</span>' : esc(result.title))) + '</h2><p' + (result.snippetLanguage === 'sv' ? ' lang="' + svLang + '"' : '') + '>' +
       esc(result.snippet) + '</p></article>').join('') : '<p>' + t('noResults') + '</p>') :
     '<div class="search-landing">' + anchor(urlFor('hengonsha.ch', 'about'), '恒宮紗 / Hengonsha') +
-      anchor(urlFor('hengonsha.ch', 'help'), settings.language === 'en' ? 'Search help' : '検索の使い方') + '</div>') + '</div></section>';
+      anchor(urlFor('hengonsha.ch', 'help'), t('searchHelp')) + '</div>') + '</div></section>';
 }
 
 function symbolImage(page, classes = '', inline = false) {
@@ -212,10 +216,16 @@ function articleBody(page) {
 }
 
 function sitePage(site, page, symbolPages) {
-  const siteText = site.language === 'en' ? english : japanese;
+  const siteText = settings.language === 'sv' ? { ...japanese, ...shellvail } : site.language === 'en' ? english : japanese;
   const pageLang = site.language === 'en' ? 'en' : 'ja';
   const category = ({ 'ソフトウェア配布': 'Software', '研究': 'Research', '組織': 'Organisation', '時刻・暦': 'Time and calendar', 'ニュース': 'News', '企業': 'Company' })[site.category];
   const mastCategory = pageLang === 'en' ? category || site.category : site.category;
+  const translated = settings.language === 'sv' && page?.sv;
+  const title = page ? localTitle(page) : site.name;
+  const translation = translated?.body
+    ? '<p class="translated-summary" lang="' + svLang + '"><span lang="ja">シェルヴァイル語の要約</span> · ' +
+      esc(translated.body) + '</p>' : '';
+  const originalTitle = translated && title !== page.title ? '<p class="original-title">' + esc(page.title) + '</p>' : '';
   const cover = site.layout === 'weather' && (!page || page.slug === 'forecast')
     ? '<div class="weather-reading"><span aria-hidden="true">◔</span><div><strong>112.2 °M</strong><small>首都圏 · 11月28日 · WST±0</small></div></div>' : '';
   const ringButton = site.host === 'monsanpas.sl' && page?.slug === 'ring'
@@ -226,7 +236,8 @@ function sitePage(site, page, symbolPages) {
   return '<div class="site layout-' + site.layout + '" style="--accent:' + site.accent + '" lang="' + pageLang + '">' +
     '<header class="site-mast"><span>' + esc(mastCategory) + '</span>' + anchor(urlFor(site.host), esc(site.name)) +
     '<span>' + site.host + '</span></header><div class="site-content"><section class="site-heading"><p class="site-date">2045</p>' +
-    '<h1>' + esc(page?.title || site.name) + '</h1><p>' + esc(page?.body || site.description) + '</p>' + cover + '</section>' +
+    '<h1' + (translated ? ' lang="' + svLang + '"' : '') + '>' + esc(title) + '</h1>' +
+    translation + originalTitle + '<p>' + esc(page?.body || site.description) + '</p>' + cover + '</section>' +
     '<div id="enhancement"></div>' + ringButton + (page?.symbol ? symbols : articleBody(page) + symbols) + '<section class="site-publications"><h2>' + siteText.articles + '</h2><div class="publications">' +
     site.pages.filter(entry => entry !== page && !entry.symbol && !entry.slug.startsWith('word-')).map(entry =>
       anchor(urlFor(site.host, entry.slug), '<strong>' + esc(entry.title) + '</strong><span>' + esc(entry.body) + '</span>')
@@ -290,7 +301,7 @@ async function render() {
   hideSuggestions();
   const url = activeUrl();
   const { site, page, missing, query } = resolve(url);
-  document.documentElement.lang = htmlLang[settings.language];
+  document.documentElement.lang = settings.language === 'sv' ? 'ja' : htmlLang[settings.language];
   document.documentElement.dataset.theme = settings.theme;
   applyDevice();
   document.title = titleFor(url) + ' — Diijang';
@@ -299,7 +310,10 @@ async function render() {
     element.setAttribute('aria-label', name);
     element.title = name;
   });
-  document.querySelectorAll('[data-text]').forEach(element => { element.textContent = t(element.dataset.text); });
+  document.querySelectorAll('[data-text]').forEach(element => {
+    element.textContent = t(element.dataset.text);
+    element.lang = settings.language === 'sv' && Object.hasOwn(shellvail, element.dataset.text) ? svLang : '';
+  });
   document.querySelector('#status').textContent = t('satellite') + ' · WST±0';
   address.placeholder = t('address');
   address.setAttribute('aria-label', t('address'));
@@ -355,7 +369,7 @@ function showSuggestions() {
   if (!value || value === activeUrl()) return hideSuggestions();
   const matches = search(value, { limit: 5 });
   const choices = [{ address: inputAddress(value), title: value, hint: inputAddress(value).startsWith(SEARCH + '?') ? t('search') : t('visit') },
-    ...matches.map(result => ({ address: result.address, title: result.title, hint: result.site.host }))];
+    ...matches.map(result => ({ address: result.address, title: localTitle(result), hint: result.site.host }))];
   suggestions.innerHTML = choices.map((choice, index) => '<div role="option" id="suggestion-' + index + '" aria-selected="false" data-choice="' +
     esc(choice.address) + '"><span>' + esc(choice.title) + '</span><small>' + esc(choice.hint) + '</small></div>').join('');
   selected = -1;
@@ -409,6 +423,11 @@ screen.addEventListener('submit', event => {
 });
 screen.addEventListener('change', event => {
   if (event.target.closest('#settings-form')) {
+    if (event.target.name === 'language' && new URLSearchParams(location.search).has('lang')) {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      window.history.replaceState(null, '', url);
+    }
     settings[event.target.name] = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
     const name = event.target.name;
     menu.open = false;

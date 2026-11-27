@@ -23,7 +23,11 @@
           "Lunade OSの資料",
           "配布センターでは更新の変更点やDiijangの操作早見表を確認できます。複数の資料を読むときはタブを使い、あとで読み返すページはブックマークに登録できます。"
         ]
-      ]
+      ],
+      "sv": {
+        "title": "Revolutio",
+        "body": "Revolutio si Pasmo. Ie si usa Lunade OS."
+      }
     },
     {
       "slug": "satellite",

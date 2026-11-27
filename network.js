@@ -6,7 +6,7 @@ async function readJson(path) {
 
 const [{ hosts, aliases }, entries] = await Promise.all([
   readJson('./dns.json'),
-  readJson('./search-index.json')
+  readJson('./search-index.json?v=shellvail')
 ]);
 
 export const sites = Object.entries(hosts).map(([host, site]) => ({ ...site, host }));
@@ -72,11 +72,13 @@ function normalize(value) {
 
 const searchable = index.map(entry => {
   const heading = normalize(entry.title);
-  const passages = [entry.body, ...(entry.passages || [])];
+  const translatedHeading = normalize(entry.sv?.title || '');
+  const passages = [entry.body, ...(entry.passages || [])].map(body => ({ body, language: '' }));
+  if (entry.sv?.body) passages.push({ body: entry.sv.body, language: 'sv' });
   return {
-    entry, heading,
-    passages: passages.map(body => ({ body, text: normalize(body) })),
-    text: normalize([entry.title, ...passages, entry.site.name, entry.site.category, entry.address, ...(entry.keywords || []), ...(entry.aliases || [])].join(' '))
+    entry, heading, translatedHeading,
+    passages: passages.map(passage => ({ ...passage, text: normalize(passage.body) })),
+    text: normalize([entry.title, entry.sv?.title, ...passages.map(passage => passage.body), entry.site.name, entry.site.category, entry.address, ...(entry.keywords || []), ...(entry.aliases || [])].join(' '))
   };
 });
 
@@ -85,13 +87,17 @@ export function search(query, { language = '', category = '', limit = Infinity }
   if (!normalized) return [];
   const terms = normalized.split(/\s+/);
   return searchable
-    .filter(({ entry, text }) => (!language || entry.site.language === language) &&
+    .filter(({ entry, text }) => (!language || entry.site.language === language || (language === 'sv' && entry.sv)) &&
       (!category || entry.site.category === category) && terms.every(term => text.includes(term)))
-    .map(({ entry, heading, text, passages }) => ({
-      entry: { ...entry, snippet: passages.find(passage => terms.every(term => passage.text.includes(term)))?.body || entry.body },
-      score: (heading === normalized ? 100 : 0) + (heading.includes(normalized) ? 25 : 0) +
-        (text.includes(normalized) ? 8 : 0) + terms.filter(term => heading.includes(term)).length
-    }))
+    .map(({ entry, heading, translatedHeading, text, passages }) => {
+      const snippet = passages.find(passage => terms.every(term => passage.text.includes(term)));
+      return {
+        entry: { ...entry, snippet: snippet?.body || entry.body, snippetLanguage: snippet?.language || '' },
+        score: ([heading, translatedHeading].includes(normalized) ? 100 : 0) +
+          ([heading, translatedHeading].some(title => title.includes(normalized)) ? 25 : 0) +
+          (text.includes(normalized) ? 8 : 0) + terms.filter(term => heading.includes(term) || translatedHeading.includes(term)).length
+      };
+    })
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map(({ entry }) => entry);
