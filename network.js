@@ -1,4 +1,6 @@
 import { lexicon } from './lexicon.js';
+import { articleSections } from './articles.js';
+import { symbolPages } from './symbol-records.js';
 
 // Each entry has a front page and two independently addressable publications.
 const catalog = `
@@ -48,11 +50,12 @@ export const sites = catalog.trim().split('\n').map(line => {
   const [host, name, category, layout, language, accent, description, first, second, links] = line.split('|');
   return { host, name, category, layout, language, accent, description, links: links.split(','), pages: [first, second].map(row => {
     const [slug, title, body] = row.split('~');
-    return { slug, title, body };
+    return { slug, title, body, sections: articleSections.get(host + '/' + slug) };
   }) };
 });
 
 export const dns = new Map(sites.map(site => [site.host, site]));
+dns.get('symbols.usso').pages.push(...symbolPages);
 const dictionary = dns.get('lexicon.ch');
 dictionary.pages.push(...lexicon.map(([word, reading, meaning], index) => ({
   slug: 'word-' + (index + 1), title: word, body: reading + ' — ' + meaning
@@ -93,7 +96,7 @@ export function inputAddress(input) {
 
 export const index = sites.flatMap(site => [
   { site, title: site.name, body: site.description, address: urlFor(site.host) },
-  ...site.pages.map(page => ({ site, title: page.title, body: page.body, address: urlFor(site.host, page.slug) }))
+  ...site.pages.map(page => ({ ...page, site, address: urlFor(site.host, page.slug) }))
 ]);
 
 function normalize(value) {
@@ -102,7 +105,16 @@ function normalize(value) {
 
 const searchable = index.map(entry => {
   const heading = normalize(entry.title);
-  return { entry, heading, text: normalize([entry.title, entry.body, entry.site.name, entry.site.category, entry.address].join(' ')) };
+  const passages = [entry.body, ...(entry.sections || []).map(([title, body]) => title + ' — ' + body)];
+  if (entry.symbol) {
+    const { id, credit, reading, example } = entry.symbol;
+    passages.push([id, reading, credit, example?.replace('{mark}', ' ')].filter(Boolean).join(' · '));
+  }
+  return {
+    entry, heading,
+    passages: passages.map(body => ({ body, text: normalize(body) })),
+    text: normalize([entry.title, ...passages, entry.site.name, entry.site.category, entry.address].join(' '))
+  };
 });
 
 export function search(query, { language = '', category = '', limit = Infinity } = {}) {
@@ -112,8 +124,8 @@ export function search(query, { language = '', category = '', limit = Infinity }
   return searchable
     .filter(({ entry, text }) => (!language || entry.site.language === language) &&
       (!category || entry.site.category === category) && terms.every(term => text.includes(term)))
-    .map(({ entry, heading, text }) => ({
-      entry,
+    .map(({ entry, heading, text, passages }) => ({
+      entry: { ...entry, snippet: passages.find(passage => terms.every(term => passage.text.includes(term)))?.body || entry.body },
       score: (heading === normalized ? 100 : 0) + (heading.includes(normalized) ? 25 : 0) +
         (text.includes(normalized) ? 8 : 0) + terms.filter(term => heading.includes(term)).length
     }))

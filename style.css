@@ -114,21 +114,13 @@ main:focus { outline: none; }
 .star-two { top: 30%; right: 7%; width: 11px; }
 .star-three { bottom: 24%; right: 27%; }
 .quick-section { margin-top: 2rem; }
-.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin-bottom: .65rem; }
-.section-heading h2, .directory summary { font-size: 1.04rem; margin: 0; font-weight: 760; }
-.section-heading a { font-size: .85rem; }
+.quick-section h2 { font-size: 1.04rem; margin: 0 0 .65rem; font-weight: 760; }
 .quick-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .65rem; }
 .quick-grid a { display: grid; gap: .2rem; align-content: start; color: var(--ink); background: var(--paper); border: 1px solid var(--border); border-radius: 12px; text-decoration: none; padding: .8rem; overflow-wrap: anywhere; }
-.quick-grid a:hover, .directory-grid a:hover { border-color: var(--primary); }
+.quick-grid a:hover { border-color: var(--primary); }
 .quick-grid i { place-self: start; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; margin-bottom: .25rem; border-radius: 8px; color: white; background: var(--tile); font-style: normal; font-weight: 740; }
 .quick-grid strong { font-size: .87rem; }
-.quick-grid small, .directory-grid small { color: var(--muted); }
-.directory { margin-top: 1.6rem; padding: .8rem 1rem; background: var(--paper); border: 1px solid var(--border); border-radius: 12px; scroll-margin-top: 7rem; }
-.directory summary span { color: var(--muted); font-size: .8rem; padding-left: .4rem; }
-.directory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: .55rem; margin-top: .8rem; }
-.directory-grid a { display: grid; gap: .16rem; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--ink); }
-.directory-grid span { color: var(--primary); font-size: .78rem; }
-
+.quick-grid small { color: var(--muted); }
 .search-page, .internal { width: min(850px, 100% - 2rem); margin: 2.5rem auto 4rem; }
 .search-page header > p { margin: 0; color: var(--primary); font-size: .77rem; font-weight: 790; letter-spacing: .13em; }
 .search-page h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); letter-spacing: -.04em; margin: 0 0 .9rem; }
@@ -222,3 +214,25 @@ select, .utility input, textarea { padding: .35rem .5rem; border: 1px solid var(
   .site-mast > span:last-child, .mobile-hide { display: none; }
   .dictionary li { grid-template-columns: 1fr 1.4fr 1.35fr; }
 }
+
+.article-body { max-width: 44rem; margin: 1.45rem 0 2rem; }
+.article-body section + section { margin-top: 1.1rem; }
+.article-body h2 { margin: 0 0 .25rem; }
+.article-body p { margin: 0; line-height: 1.8; }
+.symbol-gallery { margin: 1.5rem 0 2rem; }
+.symbol-gallery > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.75rem), 1fr)); gap: .65rem; }
+.symbol-gallery a { display: flex; gap: .65rem; align-items: center; min-height: 5rem; padding: .55rem; border: 1px solid var(--border); border-radius: 8px; color: inherit; text-decoration: none; }
+.symbol-gallery a:hover { border-color: var(--accent); }
+.symbol-gallery img, .symbol-plate img, .example-mark { object-fit: contain; background: #fff; border-radius: 4px; }
+.symbol-gallery img { width: 3.5rem; height: 3.5rem; flex: 0 0 3.5rem; }
+.symbol-gallery small, .symbol-gallery strong { display: block; }
+.symbol-gallery small { color: var(--muted); font-size: .72rem; }
+.symbol-gallery strong { overflow-wrap: anywhere; }
+.symbol-plate { width: fit-content; max-width: 100%; margin: 1.1rem 0; }
+.symbol-plate img { display: block; width: 12rem; height: 8rem; max-width: 100%; padding: .7rem; border: 1px solid var(--border); }
+.symbol-plate figcaption { color: var(--muted); font-size: .78rem; margin-top: .25rem; }
+.symbol-meta { display: grid; grid-template-columns: auto 1fr; width: fit-content; gap: .25rem 1rem; margin: .7rem 0 1.2rem; }
+.symbol-meta dt { color: var(--muted); }
+.symbol-meta dd { margin: 0; }
+.symbol-example blockquote { margin: 0; padding: .7rem .9rem; border-left: 3px solid var(--accent); background: var(--background); }
+.example-mark { width: 1.5em; height: 1.5em; vertical-align: middle; margin: 0 .08em; }
