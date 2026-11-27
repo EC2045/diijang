@@ -1,0 +1,225 @@
+{
+  "name": "家年語辞書",
+  "category": "辞書",
+  "layout": "paper",
+  "language": "ch",
+  "accent": "#ad4c40",
+  "description": "家年語 · chìu chin gá。漢字、拼音、日本語の語義を収録。",
+  "links": [
+    "school.ch",
+    "square.ch"
+  ],
+  "pages": [
+    {
+      "slug": "spelling",
+      "title": "拼音の表記",
+      "body": "各漢字の読みをスペースで区切ります。例として「学人」は dhí soú、「学中杯」は dhí lan chò と表します。",
+      "sections": [
+        [
+          "検索の例",
+          "声調記号を含む dhí soú と省略した dhi sou の両方で「学人」を探せます。表示される見出しでは声調記号を残しています。"
+        ]
+      ]
+    },
+    {
+      "slug": "computer",
+      "title": "機人便 · pá sa má",
+      "body": "日本語の意味は「パソコン」。辞書では声調の記号付きの拼音と漢字表記を確認できます。",
+      "sections": [
+        [
+          "関連する用語",
+          "機人便はパソコンを指します。ここでの「人」は「学人」の「人」と同じ字ですが、辞書の拼音では機人便の中で sa、学人の中で soú と記録されています。単語全体の拼音を参照してください。"
+        ]
+      ]
+    },
+    {
+      "slug": "word-1",
+      "title": "乾良",
+      "body": "ù chié — 祝う",
+      "word": {
+        "reading": "ù chié",
+        "meaning": "祝う"
+      }
+    },
+    {
+      "slug": "word-2",
+      "title": "力入",
+      "body": "je chè — 入力",
+      "word": {
+        "reading": "je chè",
+        "meaning": "入力"
+      }
+    },
+    {
+      "slug": "word-3",
+      "title": "吏",
+      "body": "chashu — 私",
+      "word": {
+        "reading": "chashu",
+        "meaning": "私"
+      }
+    },
+    {
+      "slug": "word-4",
+      "title": "在",
+      "body": "sàro — それ",
+      "word": {
+        "reading": "sàro",
+        "meaning": "それ"
+      }
+    },
+    {
+      "slug": "word-5",
+      "title": "大",
+      "body": "mò — 大きい",
+      "word": {
+        "reading": "mò",
+        "meaning": "大きい"
+      }
+    },
+    {
+      "slug": "word-6",
+      "title": "学中杯",
+      "body": "dhí lan chò — 学校",
+      "word": {
+        "reading": "dhí lan chò",
+        "meaning": "学校"
+      }
+    },
+    {
+      "slug": "word-7",
+      "title": "学人",
+      "body": "dhí soú — 学生",
+      "word": {
+        "reading": "dhí soú",
+        "meaning": "学生"
+      }
+    },
+    {
+      "slug": "word-8",
+      "title": "宮",
+      "body": "gòn — 山",
+      "word": {
+        "reading": "gòn",
+        "meaning": "山"
+      }
+    },
+    {
+      "slug": "word-9",
+      "title": "家年語",
+      "body": "chìu chin gá — 家年語",
+      "word": {
+        "reading": "chìu chin gá",
+        "meaning": "家年語"
+      }
+    },
+    {
+      "slug": "word-10",
+      "title": "山",
+      "body": "sú — 小さい",
+      "word": {
+        "reading": "sú",
+        "meaning": "小さい"
+      }
+    },
+    {
+      "slug": "word-11",
+      "title": "恒",
+      "body": "héi — 果ての",
+      "word": {
+        "reading": "héi",
+        "meaning": "果ての"
+      }
+    },
+    {
+      "slug": "word-12",
+      "title": "我完",
+      "body": "kyè cha — 獲得する、得る、収入",
+      "word": {
+        "reading": "kyè cha",
+        "meaning": "獲得する、得る、収入"
+      }
+    },
+    {
+      "slug": "word-13",
+      "title": "接吸",
+      "body": "chubóre — 食べる",
+      "word": {
+        "reading": "chubóre",
+        "meaning": "食べる"
+      }
+    },
+    {
+      "slug": "word-14",
+      "title": "文",
+      "body": "chi — 〜は",
+      "word": {
+        "reading": "chi",
+        "meaning": "〜は"
+      }
+    },
+    {
+      "slug": "word-15",
+      "title": "日本",
+      "body": "ján pyan — 日本",
+      "word": {
+        "reading": "ján pyan",
+        "meaning": "日本"
+      }
+    },
+    {
+      "slug": "word-16",
+      "title": "機人便",
+      "body": "pá sa má — パソコン",
+      "word": {
+        "reading": "pá sa má",
+        "meaning": "パソコン"
+      }
+    },
+    {
+      "slug": "word-17",
+      "title": "河",
+      "body": "gón — 大きい",
+      "word": {
+        "reading": "gón",
+        "meaning": "大きい"
+      }
+    },
+    {
+      "slug": "word-18",
+      "title": "知的",
+      "body": "nàe jú — 知識",
+      "word": {
+        "reading": "nàe jú",
+        "meaning": "知識"
+      }
+    },
+    {
+      "slug": "word-19",
+      "title": "紗",
+      "body": "shá — 数",
+      "word": {
+        "reading": "shá",
+        "meaning": "数"
+      }
+    },
+    {
+      "slug": "word-20",
+      "title": "索世",
+      "body": "kyòn shiché — 検索",
+      "word": {
+        "reading": "kyòn shiché",
+        "meaning": "検索"
+      }
+    },
+    {
+      "slug": "word-21",
+      "title": "赤食",
+      "body": "rúnga — りんご",
+      "word": {
+        "reading": "rúnga",
+        "meaning": "りんご"
+      }
+    }
+  ]
+}

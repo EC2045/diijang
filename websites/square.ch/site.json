@@ -1,0 +1,36 @@
+{
+  "name": "家年広場",
+  "category": "SNS",
+  "layout": "social",
+  "language": "ch",
+  "accent": "#aa4338",
+  "description": "家年語と日本語の公開投稿。",
+  "links": [
+    "lexicon.ch",
+    "hengonsha.ch"
+  ],
+  "pages": [
+    {
+      "slug": "student",
+      "title": "学人 · dhí soú",
+      "body": "吏 文 学人。 chashu chi dhí soú. 日本語訳「私は学生です」。",
+      "sections": [
+        [
+          "拼音と日本語訳",
+          "吏は「私」、文はこの文で「〜は」に当たる語、学人は「学生」。拼音をひと続きに読むときも、学人の表記は dhí soú と分けて書きます。"
+        ]
+      ]
+    },
+    {
+      "slug": "apple",
+      "title": "赤食 · rúnga",
+      "body": "吏 接吸 赤食。 chashu chubóre rúnga. 日本語訳「私はりんごを食べる」。",
+      "sections": [
+        [
+          "語の順番",
+          "この文では「私」を指す吏のあとに、食べるという動作を示す接吸が来ます。食べるものの赤食は最後です。各語の日本語での意味は家年語辞書で確認できます。"
+        ]
+      ]
+    }
+  ]
+}

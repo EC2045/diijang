@@ -1,6 +1,5 @@
-import { HOME, SEARCH, dns, htmlLang, inputAddress, locale, resolve, search, searchUrl, sites, urlFor } from './network.js';
+import { HOME, SEARCH, dns, htmlLang, inputAddress, locale, loadSite, resolve, search, searchUrl, sites, urlFor } from './network.js';
 import { enhancements } from './services.js';
-import { symbolPages } from './symbol-records.js';
 
 const japanese = {
   newTab: '新しいタブ', close: 'タブを閉じる', back: '戻る', forward: '進む', reload: '再読み込み',
@@ -13,6 +12,7 @@ const japanese = {
   pageError: 'このアドレスに対応するページが見つかりません。', visit: 'サイトのトップへ',
   related: '関連サイト', articles: '掲載内容', appearance: '外観', light: 'ライト', dark: 'ダーク',
   system: '端末に合わせる', restore: '前回のタブを復元', domains: 'ドメイン', provider: '標準検索',
+  ringView: '携帯通信環で表示', desktopView: '通常表示に戻す', loading: '読み込み中…', loadError: '読み込みに失敗しました。再読み込みしてください。',
   openNew: '新しいタブで開く', fallback: 'メニューの翻訳がない箇所は日本語で表示されます。'
 };
 const english = {
@@ -25,15 +25,18 @@ const english = {
   dnsError: 'This domain is not registered.', pageError: 'There is no page at this address.',
   visit: 'Go to site home', related: 'Related sites', articles: 'Publications', appearance: 'Appearance',
   light: 'Light', dark: 'Dark', system: 'Match device', restore: 'Restore previous tabs',
+  ringView: 'Communication ring view', desktopView: 'Return to browser view', loading: 'Loading…', loadError: 'This page could not be loaded. Try reloading.',
   domains: 'Domains', provider: 'Default search', openNew: 'Open in new tab',
   fallback: 'Menus without a translation are displayed in Japanese.'
 };
 const strings = { jp: japanese, en: english, ch: { search: '索世' }, sv: {} };
 const key = 'diijang.session.v1';
-const defaults = { language: 'jp', theme: 'light', restore: true };
+const defaults = { language: 'jp', theme: 'light', restore: true, device: 'desktop' };
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* Storage is optional. */ }
 const settings = { ...defaults, ...saved.settings };
+const initialView = new URLSearchParams(location.search).get('view');
+if (['desktop', 'ring'].includes(initialView)) settings.device = initialView;
 if (!Object.hasOwn(locale, settings.language)) settings.language = defaults.language;
 const makeTab = (address = HOME) => ({ entries: [address], cursor: 0 });
 let tabs = settings.restore && saved.tabs?.length ? saved.tabs : [makeTab()];
@@ -46,6 +49,7 @@ const suggestions = document.querySelector('#suggestions');
 const menu = document.querySelector('#menu');
 let selected = -1;
 let cleanup = null;
+let renderVersion = 0;
 
 const t = name => strings[settings.language][name] || japanese[name];
 const activeUrl = () => tabs[current].entries[tabs[current].cursor];
@@ -189,7 +193,7 @@ function symbolGallery(pages, heading) {
   ).join('') + '</div></section>';
 }
 
-function symbolFigure(page) {
+function symbolFigure(page, symbolPages) {
   const { id, reading, credit, example, related } = page.symbol;
   const [before, after] = example?.split('{mark}') || [];
   return '<figure class="symbol-plate">' + symbolImage(page) +
@@ -207,21 +211,23 @@ function articleBody(page) {
   ).join('') + '</div>';
 }
 
-function sitePage(site, page) {
+function sitePage(site, page, symbolPages) {
   const siteText = site.language === 'en' ? english : japanese;
   const pageLang = site.language === 'en' ? 'en' : 'ja';
   const category = ({ 'ソフトウェア配布': 'Software', '研究': 'Research', '組織': 'Organisation', '時刻・暦': 'Time and calendar', 'ニュース': 'News', '企業': 'Company' })[site.category];
   const mastCategory = pageLang === 'en' ? category || site.category : site.category;
   const cover = site.layout === 'weather' && (!page || page.slug === 'forecast')
     ? '<div class="weather-reading"><span aria-hidden="true">◔</span><div><strong>112.2 °M</strong><small>首都圏 · 11月28日 · WST±0</small></div></div>' : '';
-  const symbols = page?.symbol ? symbolFigure(page) :
+  const ringButton = site.host === 'monsanpas.sl' && page?.slug === 'ring'
+    ? '<button type="button" class="try-ring" id="try-ring">' + t('ringView') + '</button>' : '';
+  const symbols = page?.symbol ? symbolFigure(page, symbolPages) :
     site.host === 'symbols.usso' && !page ? symbolGallery(symbolPages, '公開図版') :
     site.host === 'artist.ov' ? symbolGallery(symbolPages.filter(item => item.symbol.credit === '同一アート作家 R'), '記号百科の収録作品') : '';
   return '<div class="site layout-' + site.layout + '" style="--accent:' + site.accent + '" lang="' + pageLang + '">' +
     '<header class="site-mast"><span>' + esc(mastCategory) + '</span>' + anchor(urlFor(site.host), esc(site.name)) +
     '<span>' + site.host + '</span></header><div class="site-content"><section class="site-heading"><p class="site-date">2045</p>' +
     '<h1>' + esc(page?.title || site.name) + '</h1><p>' + esc(page?.body || site.description) + '</p>' + cover + '</section>' +
-    '<div id="enhancement"></div>' + (page?.symbol ? symbols : articleBody(page) + symbols) + '<section class="site-publications"><h2>' + siteText.articles + '</h2><div class="publications">' +
+    '<div id="enhancement"></div>' + ringButton + (page?.symbol ? symbols : articleBody(page) + symbols) + '<section class="site-publications"><h2>' + siteText.articles + '</h2><div class="publications">' +
     site.pages.filter(entry => entry !== page && !entry.symbol && !entry.slug.startsWith('word-')).map(entry =>
       anchor(urlFor(site.host, entry.slug), '<strong>' + esc(entry.title) + '</strong><span>' + esc(entry.body) + '</span>')
     ).join('') + '</div></section><footer><h2>' + siteText.related + '</h2><div>' +
@@ -264,7 +270,21 @@ function updateMark(url) {
   mark.setAttribute('aria-pressed', marked);
 }
 
-function render() {
+function applyDevice() {
+  const ring = settings.device === 'ring';
+  document.body.dataset.device = settings.device;
+  document.querySelector('.device-status').hidden = !ring;
+  document.querySelector('#device-dock').hidden = !ring;
+  document.querySelector('#device-link').textContent = settings.language === 'en' ? 'Satellite' : '衛星回線';
+  const toggle = document.querySelector('#device-toggle');
+  toggle.dataset.label = ring ? 'desktopView' : 'ringView';
+  toggle.setAttribute('aria-label', t(toggle.dataset.label));
+  toggle.title = t(toggle.dataset.label);
+  toggle.setAttribute('aria-pressed', ring);
+}
+
+async function render() {
+  const version = ++renderVersion;
   cleanup?.();
   cleanup = null;
   hideSuggestions();
@@ -272,6 +292,7 @@ function render() {
   const { site, page, missing, query } = resolve(url);
   document.documentElement.lang = htmlLang[settings.language];
   document.documentElement.dataset.theme = settings.theme;
+  applyDevice();
   document.title = titleFor(url) + ' — Diijang';
   document.querySelectorAll('[data-label]').forEach(element => {
     const name = t(element.dataset.label);
@@ -291,14 +312,35 @@ function render() {
     [HOME]: homePage, 'diijang://history': () => itemList(history, 'history'),
     'diijang://bookmarks': () => itemList(bookmarks, 'bookmarks'), 'diijang://settings': settingsPage
   };
-  screen.innerHTML = Object.hasOwn(internal, url) ? internal[url]() : !site || missing ? errorPage(url, site) :
-    site.host === 'hengonsha.ch' && !page ? resultsPage(query) : sitePage(site, page);
-  const target = document.querySelector('#enhancement');
-  if (target && Object.hasOwn(enhancements, site.host)) cleanup = enhancements[site.host](target, site, page);
   const hash = '#' + encodeURIComponent(url);
   if (location.hash !== hash) window.history.replaceState(null, '', location.pathname + location.search + hash);
   window.scrollTo(0, 0);
+  screen.scrollTop = 0;
   persist();
+
+  if (Object.hasOwn(internal, url)) screen.innerHTML = internal[url]();
+  else if (!site || missing) screen.innerHTML = errorPage(url, site);
+  else if (site.host === 'hengonsha.ch' && !page) screen.innerHTML = resultsPage(query);
+  else {
+    screen.setAttribute('aria-busy', 'true');
+    screen.innerHTML = '<p class="page-loading" role="status">' + t('loading') + '</p>';
+    try {
+      const [fullSite, archive] = await Promise.all([
+        loadSite(site),
+        site.host === 'artist.ov' ? loadSite(dns.get('symbols.usso')).catch(() => null) : Promise.resolve(null)
+      ]);
+      if (version !== renderVersion) return;
+      const fullPage = page ? fullSite.pages.find(entry => entry.slug === page.slug) : undefined;
+      const symbolPages = (archive?.pages || fullSite.pages).filter(entry => entry.symbol);
+      screen.innerHTML = page && !fullPage ? errorPage(url, site) : sitePage(fullSite, fullPage, symbolPages);
+      const target = document.querySelector('#enhancement');
+      if (target && Object.hasOwn(enhancements, site.host)) cleanup = enhancements[site.host](target, fullSite, fullPage);
+    } catch {
+      if (version !== renderVersion) return;
+      screen.innerHTML = '<p class="page-loading" role="status">' + t('loadError') + '</p>';
+    }
+  }
+  screen.removeAttribute('aria-busy');
 }
 
 function hideSuggestions() {
@@ -383,6 +425,19 @@ function closeTab(index) {
   render();
 }
 
+function changeDevice(view) {
+  const scrollPosition = settings.device === 'ring' ? screen.scrollTop : window.scrollY;
+  settings.device = view;
+  const url = new URL(location.href);
+  if (view === 'ring') url.searchParams.set('view', 'ring');
+  else url.searchParams.delete('view');
+  window.history.replaceState(null, '', url);
+  applyDevice();
+  if (view === 'ring') screen.scrollTop = scrollPosition;
+  else window.scrollTo(0, scrollPosition);
+  persist();
+}
+
 document.addEventListener('click', event => {
   const link = event.target.closest('[data-url]');
   if (link) {
@@ -407,6 +462,9 @@ document.addEventListener('click', event => {
   }
   const actions = {
     'new-tab': () => { navigate(HOME, { newTab: true }); address.focus(); },
+    'device-toggle': () => changeDevice(settings.device === 'ring' ? 'desktop' : 'ring'),
+    'try-ring': () => { changeDevice('ring'); document.querySelector('#device-toggle').focus(); },
+    'device-address': () => { address.focus(); address.select(); },
     home: () => navigate(HOME), back: () => step(-1), forward: () => step(1), reload: render,
     'clear-history': () => { history = []; render(); },
     mark: () => {

@@ -1,0 +1,36 @@
+{
+  "name": "Biological Identity Base",
+  "category": "組織",
+  "layout": "paper",
+  "language": "en",
+  "accent": "#8e6247",
+  "description": "Public statements on biological identity and bodily continuity.",
+  "links": [
+    "nodelab.jp",
+    "archive.wac"
+  ],
+  "pages": [
+    {
+      "slug": "manifesto",
+      "title": "Bodily continuity",
+      "body": "BIB advocates preserving the physical body and biological existence in debates about consciousness digitisation.",
+      "sections": [
+        [
+          "Questions about continuity",
+          "A transfer can be discussed in terms of which memories are retained, how a person describes their identity, and what happens to the body through the process. The public statement treats bodily continuity as part of the discussion about personal identity."
+        ]
+      ]
+    },
+    {
+      "slug": "discussion",
+      "title": "Questions for public discussion",
+      "body": "When memories and personality can be transferred, what makes continuity meaningful? Read the public material from the organisations involved before the discussion.",
+      "sections": [
+        [
+          "Before a public meeting",
+          "Bring the title and publication date of the note you want to discuss. The energy and technology papers answer different questions from the statements on identity, so the discussion can refer to both without attributing either one to the wrong organisation."
+        ]
+      ]
+    }
+  ]
+}

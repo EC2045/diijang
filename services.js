@@ -1,4 +1,3 @@
-import { lexicon } from './lexicon.js';
 import { urlFor } from './network.js';
 
 function save(key, value) {
@@ -22,7 +21,7 @@ function converter(target, options, convert, initial) {
   update();
 }
 
-function dictionary(target, _site, page) {
+function dictionary(target, site, page) {
   if (page) return;
   target.innerHTML = '<section class="utility dictionary"><label>見出しを絞る <input type="search" placeholder="学人 / dhí soú"></label><ul></ul></section>';
   const input = target.querySelector('input');
@@ -31,11 +30,11 @@ function dictionary(target, _site, page) {
   function update() {
     const query = normalize(input.value);
     list.replaceChildren();
-    lexicon.forEach(([word, reading, meaning], index) => {
+    site.pages.filter(entry => entry.word).forEach(({ title: word, slug, word: { reading, meaning } }) => {
       if (!normalize([word, reading, meaning].join(' ')).includes(query)) return;
       const row = document.createElement('li');
       const link = document.createElement('a');
-      link.dataset.url = urlFor('lexicon.ch', 'word-' + (index + 1));
+      link.dataset.url = urlFor(site.host, slug);
       link.href = '#' + encodeURIComponent(link.dataset.url);
       link.textContent = word;
       const pronunciation = document.createElement('span');

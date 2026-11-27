@@ -1,0 +1,36 @@
+{
+  "name": "Womiz Community",
+  "category": "ソフトウェア配布",
+  "layout": "terminal",
+  "language": "en",
+  "accent": "#93d9a2",
+  "description": "Community-maintained Womiz OS releases and documentation.",
+  "links": [
+    "signal.net",
+    "lunade.sl"
+  ],
+  "pages": [
+    {
+      "slug": "getting-started",
+      "title": "Getting started",
+      "body": "Womiz OS development is independent. Read the release notes and back up your local files before upgrading a workstation.",
+      "sections": [
+        [
+          "Choosing a release",
+          "Read the package notes for the edition you plan to install. If you keep project files on a second drive, make a backup there and open one of the copies before starting the update. A backup you can verify is easier to use when troubleshooting."
+        ]
+      ]
+    },
+    {
+      "slug": "packages",
+      "title": "Package mirror status",
+      "body": "The package index is available. On unreliable satellite connections, wait for the transfer to finish before verifying the package manifest.",
+      "sections": [
+        [
+          "Checking a stalled transfer",
+          "Save the package name and the time of the interruption. Consult the network status page before retrying. When the transfer completes, compare the package manifest with the release notes for the same package version."
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Tide Public Radio",
+  "category": "ニュース",
+  "layout": "media",
+  "language": "en",
+  "accent": "#a9c0ff",
+  "description": "Local broadcasts, harbour bulletins and programme notes.",
+  "links": [
+    "pulse.com",
+    "harbor.jp"
+  ],
+  "pages": [
+    {
+      "slug": "harbour",
+      "title": "Harbour bulletin",
+      "body": "Weekend ferry passengers should check the pier signs before boarding. The east pier is due for an inspection.",
+      "sections": [
+        [
+          "Before departure",
+          "Follow the harbour signs to the west pier. You can check the local ferry page for the scheduled departure and the end of boarding. Leave time for the walk from the waiting room while the east pier is under inspection."
+        ]
+      ]
+    },
+    {
+      "slug": "evening",
+      "title": "Evening programme",
+      "body": "Tonight’s programme includes a short keyboard piece and a conversation about how players arrange familiar themes for a small room.",
+      "sections": [
+        [
+          "Programme notes",
+          "The keyboard piece opens with a rising figure over a low note. The interview that follows asks how the same tune changes when a player shortens the gaps between phrases for a small room."
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "!abyaren Exchange",
+  "category": "為替情報",
+  "layout": "market",
+  "language": "jp",
+  "accent": "#4e9367",
+  "description": "ONVA通貨 !abyaren の参考レートと換算。",
+  "links": [
+    "gov.ov",
+    "harbor.jp"
+  ],
+  "pages": [
+    {
+      "slug": "rates",
+      "title": "参考レート",
+      "body": "東暦2045年11月28日掲示。参考値は 1 !abyaren = 153 円。取引時の受取額は窓口の提示額をご確認ください。",
+      "sections": [
+        [
+          "両替するときの計算例",
+          "2 !abyarenの参考額は306円、10 !abyarenなら1,530円です。逆向きは円の額を153で割ります。端数の処理は窓口によって変わるので、両替する前に受取額を確認してください。"
+        ]
+      ]
+    },
+    {
+      "slug": "denominations",
+      "title": "!abyang の換算",
+      "body": "!abyang は !abyaren の0.55倍。円から計算する場合は、!abyaren への換算値を0.55で割ります。",
+      "sections": [
+        [
+          "小額の換算",
+          "この掲示の参考値では、1 !abyang は84.15円、4 !abyang は336.60円です。通貨名の似た二つの単位を混同しないよう、金額と通貨を一緒に控えてください。"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "hosts": {
+    "archive.wac": {
+      "name": "WAC 公開年表",
+      "category": "アーカイブ",
+      "language": "jp",
+      "accent": "#af6d3b",
+      "description": "一般閲覧向けの歴史年表。",
+      "file": "websites/archive.wac/site.json"
+    },
+    "artist.ov": {
+      "name": "Artist R · 展示室",
+      "category": "個人ブログ",
+      "language": "jp",
+      "accent": "#c9afff",
+      "description": "記号を使った作品の公開展示。",
+      "file": "websites/artist.ov/site.json"
+    },
+    "bib.org": {
+      "name": "Biological Identity Base",
+      "category": "組織",
+      "language": "en",
+      "accent": "#8e6247",
+      "description": "Public statements on biological identity and bodily continuity.",
+      "file": "websites/bib.org/site.json"
+    },
+    "board.ov": {
+      "name": "ONVA 掲示板",
+      "category": "掲示板",
+      "language": "jp",
+      "accent": "#97caaa",
+      "description": "質問、譲渡、趣味の公開スレッド。",
+      "file": "websites/board.ov/site.json"
+    },
+    "ced.org": {
+      "name": "CED財団",
+      "category": "研究",
+      "language": "jp",
+      "accent": "#277a75",
+      "description": "Contribution Energy Discovery の公開情報。",
+      "file": "websites/ced.org/site.json"
+    },
+    "circle.sl": {
+      "name": "ひと巡り",
+      "category": "SNS",
+      "language": "jp",
+      "accent": "#a34d72",
+      "description": "近所の出来事や日々の写真を共有。",
+      "file": "websites/circle.sl/site.json"
+    },
+    "citizen.ov": {
+      "name": "ONVA 市民名簿",
+      "category": "百科事典",
+      "language": "jp",
+      "accent": "#70487e",
+      "description": "ONVA市民の公開プロフィール。",
+      "file": "websites/citizen.ov/site.json"
+    },
+    "eco.sl": {
+      "name": "和温陣国 生態観測所",
+      "category": "研究",
+      "language": "jp",
+      "accent": "#477d62",
+      "description": "生き物の記録と野外観察の案内。",
+      "file": "websites/eco.sl/site.json"
+    },
+    "exchange.ov": {
+      "name": "!abyaren Exchange",
+      "category": "為替情報",
+      "language": "jp",
+      "accent": "#4e9367",
+      "description": "ONVA通貨 !abyaren の参考レートと換算。",
+      "file": "websites/exchange.ov/site.json"
+    },
+    "ferry.sl": {
+      "name": "連絡船運航案内",
+      "category": "交通",
+      "language": "jp",
+      "accent": "#438491",
+      "description": "連絡船の時刻と乗り場案内。",
+      "file": "websites/ferry.sl/site.json"
+    },
+    "frame.com": {
+      "name": "Frame 動画",
+      "category": "動画配信",
+      "language": "jp",
+      "accent": "#f2af8d",
+      "description": "街の短編や記録映像を配信。",
+      "file": "websites/frame.com/site.json"
+    },
+    "gov.ov": {
+      "name": "ONVA 王国公報",
+      "category": "政府",
+      "language": "jp",
+      "accent": "#394d7c",
+      "description": "ONVA王国の行政・言語・生活案内。",
+      "file": "websites/gov.ov/site.json"
+    },
+    "gov.sl": {
+      "name": "和温陣国 政府広報",
+      "category": "政府",
+      "language": "jp",
+      "accent": "#277466",
+      "description": "和温陣国の行政窓口と生活のお知らせ。",
+      "file": "websites/gov.sl/site.json"
+    },
+    "harbor.jp": {
+      "name": "港町通信",
+      "category": "ニュース",
+      "language": "jp",
+      "accent": "#236b93",
+      "description": "日本の港町から、交通と地域の話題を配信。",
+      "file": "websites/harbor.jp/site.json"
+    },
+    "hengonsha.ch": {
+      "name": "恒宮紗",
+      "category": "検索",
+      "language": "ch",
+      "accent": "#7655c6",
+      "description": "Hengonsha · héi gòn shá。ウェブ全文検索。",
+      "file": "websites/hengonsha.ch/site.json"
+    },
+    "kinome.org": {
+      "name": "木の目百科",
+      "category": "百科事典",
+      "language": "jp",
+      "accent": "#567743",
+      "description": "暮らしの道具、単位、生物を調べる百科事典。",
+      "file": "websites/kinome.org/site.json"
+    },
+    "lexicon.ch": {
+      "name": "家年語辞書",
+      "category": "辞書",
+      "language": "ch",
+      "accent": "#ad4c40",
+      "description": "家年語 · chìu chin gá。漢字、拼音、日本語の語義を収録。",
+      "file": "websites/lexicon.ch/site.json"
+    },
+    "lunade.sl": {
+      "name": "Lunade 配布センター",
+      "category": "ソフトウェア配布",
+      "language": "jp",
+      "accent": "#484fba",
+      "description": "Lunade OS の更新情報と公開配布物。",
+      "file": "websites/lunade.sl/site.json"
+    },
+    "market.sl": {
+      "name": "環市マーケット",
+      "category": "通販",
+      "language": "jp",
+      "accent": "#be6135",
+      "description": "食料品と生活雑貨の店。価格は erias 表示。",
+      "file": "websites/market.sl/site.json"
+    },
+    "monsanpas.sl": {
+      "name": "モンサンパス",
+      "category": "企業",
+      "language": "jp",
+      "accent": "#31478a",
+      "description": "大紗機山 · mò shá pá sú。和温陣国のIT企業群。",
+      "file": "websites/monsanpas.sl/site.json"
+    },
+    "nodelab.jp": {
+      "name": "NODE LAB",
+      "category": "企業",
+      "language": "en",
+      "accent": "#6cdbdf",
+      "description": "Public information on consciousness transfer and digital identity.",
+      "file": "websites/nodelab.jp/site.json"
+    },
+    "porch.sl": {
+      "name": "窓際のノート",
+      "category": "個人ブログ",
+      "language": "jp",
+      "accent": "#996240",
+      "description": "街歩きと家のことを書き留めた日記。",
+      "file": "websites/porch.sl/site.json"
+    },
+    "post.sl": {
+      "name": "和温ウェブメール",
+      "category": "メール",
+      "language": "jp",
+      "accent": "#567ba3",
+      "description": "受信箱と、この端末に保存した下書き。",
+      "file": "websites/post.sl/site.json"
+    },
+    "press.sl": {
+      "name": "和温日報",
+      "category": "ニュース",
+      "language": "jp",
+      "accent": "#bd512f",
+      "description": "生活面・交通・技術を伝える朝刊。",
+      "file": "websites/press.sl/site.json"
+    },
+    "pulse.com": {
+      "name": "Pulse 音楽",
+      "category": "音楽配信",
+      "language": "jp",
+      "accent": "#ca9cf5",
+      "description": "短い試聴音源と、演奏者からの便り。",
+      "file": "websites/pulse.com/site.json"
+    },
+    "school.ch": {
+      "name": "家年 通学掲示",
+      "category": "学校",
+      "language": "ch",
+      "accent": "#a5523d",
+      "description": "学中杯 · dhí lan chò。家年語の学習案内。",
+      "file": "websites/school.ch/site.json"
+    },
+    "school.sl": {
+      "name": "和温陣国 通学案内",
+      "category": "学校",
+      "language": "jp",
+      "accent": "#4b8186",
+      "description": "生徒向けの授業予定と図書室からのお知らせ。",
+      "file": "websites/school.sl/site.json"
+    },
+    "shellvail.sl": {
+      "name": "Shellvail · 語彙と用例",
+      "category": "辞書",
+      "language": "sv",
+      "accent": "#5866a3",
+      "description": "シェルヴァイル語の語彙・例文。",
+      "file": "websites/shellvail.sl/site.json"
+    },
+    "signal.net": {
+      "name": "衛星回線案内",
+      "category": "ネットワーク",
+      "language": "jp",
+      "accent": "#85d9bd",
+      "description": "衛星通信の状況と接続ガイド。",
+      "file": "websites/signal.net/site.json"
+    },
+    "square.ch": {
+      "name": "家年広場",
+      "category": "SNS",
+      "language": "ch",
+      "accent": "#aa4338",
+      "description": "家年語と日本語の公開投稿。",
+      "file": "websites/square.ch/site.json"
+    },
+    "staff.sl": {
+      "name": "杖工房の店先",
+      "category": "通販",
+      "language": "jp",
+      "accent": "#947342",
+      "description": "杖の手入れ用品と交換用の布。",
+      "file": "websites/staff.sl/site.json"
+    },
+    "symbols.usso": {
+      "name": "記号百科",
+      "category": "百科事典",
+      "language": "jp",
+      "accent": "#615c9d",
+      "description": "記号の由来と用例を調べる公開資料。",
+      "file": "websites/symbols.usso/site.json"
+    },
+    "table.sl": {
+      "name": "街角食堂",
+      "category": "生活",
+      "language": "jp",
+      "accent": "#aa5744",
+      "description": "今日の献立と持ち帰りのお知らせ。",
+      "file": "websites/table.sl/site.json"
+    },
+    "tide.net": {
+      "name": "Tide Public Radio",
+      "category": "ニュース",
+      "language": "en",
+      "accent": "#a9c0ff",
+      "description": "Local broadcasts, harbour bulletins and programme notes.",
+      "file": "websites/tide.net/site.json"
+    },
+    "time.net": {
+      "name": "WST-TIME",
+      "category": "時刻・暦",
+      "language": "en",
+      "accent": "#8ed6ed",
+      "description": "East Calendar Standard Time and calendar reference.",
+      "file": "websites/time.net/site.json"
+    },
+    "usso.usso": {
+      "name": "USSO 公開情報",
+      "category": "標準化",
+      "language": "jp",
+      "accent": "#526bba",
+      "description": "世界記号統一団体の標準化資料。",
+      "file": "websites/usso.usso/site.json"
+    },
+    "weather.sl": {
+      "name": "和温陣国 気象庁",
+      "category": "気象情報",
+      "language": "jp",
+      "accent": "#52bfce",
+      "description": "和温陣国の観測と中氏（Midius）予報。",
+      "file": "websites/weather.sl/site.json"
+    },
+    "womiz.org": {
+      "name": "Womiz Community",
+      "category": "ソフトウェア配布",
+      "language": "en",
+      "accent": "#93d9a2",
+      "description": "Community-maintained Womiz OS releases and documentation.",
+      "file": "websites/womiz.org/site.json"
+    }
+  },
+  "aliases": {
+    "onva.ov": "gov.ov",
+    "waon.sl": "gov.sl",
+    "node-lab.com": "nodelab.jp"
+  }
+}

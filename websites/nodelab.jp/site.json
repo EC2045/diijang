@@ -1,0 +1,39 @@
+{
+  "name": "NODE LAB",
+  "category": "企業",
+  "layout": "terminal",
+  "language": "en",
+  "accent": "#6cdbdf",
+  "description": "Public information on consciousness transfer and digital identity.",
+  "links": [
+    "ced.org",
+    "bib.org"
+  ],
+  "pages": [
+    {
+      "slug": "research",
+      "title": "Transfer research",
+      "body": "CED energy supports the company’s research into transferring consciousness, memory and personality into digital environments.",
+      "sections": [
+        [
+          "Reading the programme notes",
+          "The public notes describe what the team means by consciousness, memory and personality in this programme. They also identify where CED provides the energy supply, so readers can distinguish the transfer work from the upstream energy research."
+        ]
+      ]
+    },
+    {
+      "slug": "enquiries",
+      "title": "Public enquiries",
+      "body": "The information desk answers general questions about the research programme. Individual records cannot be accessed from this service.",
+      "sections": [
+        [
+          "Preparing a question",
+          "Include the name of the publication or the section you are asking about. Use the general information desk for questions about the programme, and keep personal medical or identity records out of the message."
+        ]
+      ]
+    }
+  ],
+  "aliases": [
+    "node-lab.com"
+  ]
+}

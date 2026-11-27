@@ -236,3 +236,91 @@ select, .utility input, textarea { padding: .35rem .5rem; border: 1px solid var(
 .symbol-meta dd { margin: 0; }
 .symbol-example blockquote { margin: 0; padding: .7rem .9rem; border-left: 3px solid var(--accent); background: var(--background); }
 .example-mark { width: 1.5em; height: 1.5em; vertical-align: middle; margin: 0 .08em; }
+
+.device-shell { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.device-icon { display: block; position: relative; width: .9rem; height: 1.15rem; border: 2px solid currentColor; border-radius: .32rem; }
+.device-icon::after { content: ''; position: absolute; width: .25rem; height: 1px; left: 50%; bottom: 2px; background: currentColor; transform: translateX(-50%); }
+#device-toggle[aria-pressed=true] { color: var(--primary); background: var(--hover); }
+.try-ring { color: white; background: #344e7a; border: 0; border-radius: .65rem; padding: .55rem .95rem; }
+.page-loading { margin: 2rem auto; width: min(36rem, 100% - 2rem); color: var(--muted); }
+
+body[data-device=ring] {
+  --ring-band: #617887;
+  --ring-case: #b5c4c9;
+  --ring-edge: #1a2b47;
+  --ring-status: #e5f7b5;
+  display: grid;
+  place-items: center;
+  padding: 2.6rem .75rem;
+  background: radial-gradient(ellipse at 48% 35%, #eaf0e2, #9cacb8);
+}
+body[data-device=ring] .device-shell {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 462px);
+  height: min(785px, calc(100dvh - 5.2rem));
+  min-height: 385px;
+  padding: .35rem;
+  border: .5rem solid var(--ring-case);
+  border-radius: 2.7rem;
+  box-shadow: 0 0 0 1px #627987, 0 22px 46px #172e4b43;
+  background: var(--ring-edge);
+}
+body[data-device=ring] .device-shell::before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: -2.6rem 20%;
+  border-radius: 1.45rem;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #20395421 3px 4px),
+    linear-gradient(90deg, #4c6578, var(--ring-band) 18% 82%, #4c6578);
+  pointer-events: none;
+}
+body[data-device=ring] .device-status,
+body[data-device=ring] .device-dock {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: .5rem .9rem;
+  color: var(--ring-status);
+  background: var(--ring-edge);
+}
+.device-status { border-radius: 2rem 2rem 0 0; font: .73rem/1.45 ui-monospace, monospace; }
+.device-status strong { letter-spacing: .15em; }
+.device-status .connection-dot { background: #b9e781; margin-right: .25rem; }
+body[data-device=ring] .device-dock { border-radius: 0 0 2rem 2rem; justify-content: space-evenly; padding: .22rem .9rem; }
+.device-dock .icon { width: 3rem; height: 2.25rem; }
+.device-dock .icon:hover, body[data-device=ring] .device-dock .icon:focus-visible { background: #344c72; }
+body[data-device=ring] .chrome { position: relative; top: auto; flex: 0 0 auto; }
+body[data-device=ring] .toolbar, body[data-device=ring] .tab-strip { padding-inline: .4rem; }
+body[data-device=ring] .toolbar { gap: .05rem; }
+body[data-device=ring] #home, body[data-device=ring] .connection { display: none; }
+body[data-device=ring] #screen {
+  position: relative;
+  overflow: auto;
+  min-height: 0;
+  background: var(--background);
+  container: ring-screen / inline-size;
+}
+body[data-device=ring] .site { min-height: 100%; }
+body[data-device=ring] .site-content { width: calc(100% - 1.5rem); padding-top: 1.15rem; }
+body[data-device=ring] .site-heading h1 { font-size: 1.85rem; }
+body[data-device=ring] .site-mast { grid-template-columns: auto 1fr; padding-inline: .8rem; }
+body[data-device=ring] .site-mast a { text-align: right; }
+body[data-device=ring] .site-mast > span:last-child { display: none; }
+body[data-device=ring] .publications { grid-template-columns: 1fr; }
+body[data-device=ring] .home-shell { width: calc(100% - 1.2rem); margin-block: .7rem 1.6rem; }
+body[data-device=ring] .home-hero { display: block; min-height: 0; padding: 1.55rem .85rem; border-radius: 15px; }
+body[data-device=ring] .home-hero h1 { font-size: clamp(2.45rem, 14cqw, 4.1rem); }
+body[data-device=ring] .orbital { position: absolute; top: .4rem; right: -2rem; width: 62%; min-width: 0; opacity: .24; z-index: -1; }
+body[data-device=ring] .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body[data-device=ring] .quick-grid a { padding: .6rem; }
+
+@media (max-width: 540px), (max-height: 525px) {
+  body[data-device=ring] { padding: .6rem .35rem; }
+  body[data-device=ring] .device-shell { height: calc(100dvh - 1.2rem); border-width: .32rem; border-radius: 1.9rem; }
+  body[data-device=ring] .device-shell::before { display: none; }
+}
+body[data-device=ring] .try-ring { display: none; }

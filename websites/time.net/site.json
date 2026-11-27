@@ -1,0 +1,36 @@
+{
+  "name": "WST-TIME",
+  "category": "時刻・暦",
+  "layout": "terminal",
+  "language": "en",
+  "accent": "#8ed6ed",
+  "description": "East Calendar Standard Time and calendar reference.",
+  "links": [
+    "weather.sl",
+    "archive.wac"
+  ],
+  "pages": [
+    {
+      "slug": "standard",
+      "title": "Standard time",
+      "body": "A day contains 29 hours; each hour contains 145 minutes, and each minute contains 145 seconds. Waon Jinkoku uses WST±0 and Japan uses WST−2.",
+      "sections": [
+        [
+          "Comparing local schedules",
+          "A notice issued at 19:00 WST±0 corresponds to 17:00 in Japan at WST−2. When planning a trip across midnight, check the date as well as the displayed hour. Published notices indicate their time zone beside the departure or opening time."
+        ]
+      ]
+    },
+    {
+      "slug": "calendar",
+      "title": "Calendar and weekdays",
+      "body": "The months have 35 days, except the sixth month, which has 34. The weekday sequence is 天, 知, 人, 和, 駿, 律, 水.",
+      "sections": [
+        [
+          "The last day of a month",
+          "For notices that say the end of the month, look for day 35 in an ordinary month and day 34 in month six. Weekday labels in local notices follow the printed sequence from 天 through 水."
+        ]
+      ]
+    }
+  ]
+}
