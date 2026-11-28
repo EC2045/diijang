@@ -6,52 +6,71 @@
   <meta name="theme-color" content="#e8edf9">
   <title>Diijang</title>
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./browser.css?v=shellvail">
-  <script type="module" src="./browser.js?v=shellvail"></script>
+  <link rel="stylesheet" href="./browser.css?v=wrist">
+  <script type="module" src="./browser.js?v=wrist"></script>
 </head>
 <body>
   <div class="device-shell">
-    <div class="device-status" hidden>
-      <strong>LUNADE</strong>
-      <span><i class="connection-dot"></i> <span id="device-link"></span></span>
+    <div class="device-face">
+      <div class="device-status" hidden>
+        <strong id="device-title">LUNADE</strong>
+        <span><i class="connection-dot"></i> <span id="device-link"></span></span>
+      </div>
+      <header class="chrome">
+        <div class="tab-strip">
+          <span class="brand-icon" aria-hidden="true">D</span>
+          <div id="tabs" role="group" class="tabs"></div>
+          <button id="new-tab" type="button" class="icon add-tab" data-label="newTab">+</button>
+        </div>
+        <div class="toolbar">
+          <button id="back" type="button" class="icon" data-label="back">←</button>
+          <button id="forward" type="button" class="icon" data-label="forward">→</button>
+          <button id="reload" type="button" class="icon" data-label="reload">↻</button>
+          <button id="home" type="button" class="icon mobile-hide" data-label="home" aria-label="ホーム">⌂</button>
+          <form id="address-form" class="address-form" autocomplete="off" role="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="address" type="text" inputmode="search" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+            <button id="address-go" class="icon" type="submit" data-label="go" hidden>→</button>
+            <button id="mark" type="button" class="icon" data-label="mark" aria-pressed="false">☆</button>
+            <div id="suggestions" role="listbox" hidden></div>
+          </form>
+          <button id="device-toggle" type="button" class="icon" aria-pressed="false" data-label="ringView">
+            <span class="device-icon" aria-hidden="true"></span>
+          </button>
+          <details id="menu" class="browser-menu">
+            <summary class="icon" data-label="menu">⋯</summary>
+            <div>
+              <button data-url="diijang://history" type="button" data-text="history"></button>
+              <button data-url="diijang://bookmarks" type="button" data-text="bookmarks"></button>
+              <button data-url="diijang://settings" type="button" data-text="settings"></button>
+            </div>
+          </details>
+        </div>
+      </header>
+      <main id="screen" tabindex="-1"></main>
+      <section id="device-panel" hidden aria-labelledby="device-panel-title">
+        <h2 id="device-panel-title"></h2>
+        <div id="device-search"></div>
+        <div id="device-controls" hidden>
+          <button data-url="diijang://newtab" type="button" data-text="home"></button>
+          <button id="device-forward" type="button" data-text="forward"></button>
+          <button id="device-reload" type="button" data-text="reload"></button>
+          <button id="device-mark" type="button" data-text="mark" aria-pressed="false"></button>
+          <button data-url="diijang://bookmarks" type="button" data-text="bookmarks"></button>
+          <button data-url="diijang://history" type="button" data-text="history"></button>
+          <button data-url="diijang://settings" type="button" data-text="settings"></button>
+          <button id="device-desktop" type="button" data-text="desktopView"></button>
+          <h3 data-text="tabs"></h3>
+          <div id="device-tabs"></div>
+        </div>
+      </section>
+      <nav class="device-dock" id="device-dock" hidden aria-label="Diijang">
+        <button type="button" class="icon" id="device-back" data-label="back">←</button>
+        <button type="button" class="icon" id="device-address" data-label="address" aria-controls="device-panel" aria-expanded="false">⌕</button>
+        <button type="button" class="icon" id="device-menu" data-label="menu" aria-controls="device-panel" aria-expanded="false">⋯</button>
+      </nav>
+      <div class="connection"><span class="connection-dot"></span><span id="status"></span></div>
     </div>
-    <header class="chrome">
-      <div class="tab-strip">
-        <span class="brand-icon" aria-hidden="true">D</span>
-        <div id="tabs" role="group" class="tabs"></div>
-        <button id="new-tab" type="button" class="icon add-tab" data-label="newTab">+</button>
-      </div>
-      <div class="toolbar">
-        <button id="back" type="button" class="icon" data-label="back">←</button>
-        <button id="forward" type="button" class="icon" data-label="forward">→</button>
-        <button id="reload" type="button" class="icon" data-label="reload">↻</button>
-        <button id="home" type="button" class="icon mobile-hide" data-label="home" aria-label="ホーム">⌂</button>
-        <form id="address-form" class="address-form" autocomplete="off" role="search">
-          <span aria-hidden="true">⌕</span>
-          <input id="address" type="text" inputmode="search" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
-          <button id="mark" type="button" class="icon" data-label="mark" aria-pressed="false">☆</button>
-          <div id="suggestions" role="listbox" hidden></div>
-        </form>
-        <button id="device-toggle" type="button" class="icon" aria-pressed="false" data-label="ringView">
-          <span class="device-icon" aria-hidden="true"></span>
-        </button>
-        <details id="menu" class="browser-menu">
-          <summary class="icon" data-label="menu">⋯</summary>
-          <div>
-            <button data-url="diijang://history" type="button" data-text="history"></button>
-            <button data-url="diijang://bookmarks" type="button" data-text="bookmarks"></button>
-            <button data-url="diijang://settings" type="button" data-text="settings"></button>
-          </div>
-        </details>
-      </div>
-    </header>
-    <main id="screen" tabindex="-1"></main>
-    <nav class="device-dock" id="device-dock" hidden aria-label="Diijang">
-      <button type="button" class="icon" data-label="home" data-url="diijang://newtab">⌂</button>
-      <button type="button" class="icon" id="device-address" data-label="address">⌕</button>
-      <button type="button" class="icon" data-label="bookmarks" data-url="diijang://bookmarks">★</button>
-    </nav>
-    <div class="connection"><span class="connection-dot"></span><span id="status"></span></div>
   </div>
   <noscript>Diijang には JavaScript が必要です。Diijang requires JavaScript.</noscript>
 </body>

@@ -3,7 +3,7 @@ import { enhancements } from './services.js?v=shellvail';
 import { shellvail } from './shellvail.js';
 
 const japanese = {
-  newTab: '新しいタブ', close: 'タブを閉じる', back: '戻る', forward: '進む', reload: '再読み込み',
+  tabs: 'タブ', go: '開く', newTab: '新しいタブ', close: 'タブを閉じる', back: '戻る', forward: '進む', reload: '再読み込み',
   home: 'ホーム', address: 'アドレスまたは検索語を入力', mark: 'ブックマーク', menu: 'メニュー',
   history: '閲覧履歴', bookmarks: 'ブックマーク', settings: '設定', search: '検索',
   web: 'ウェブ', all: 'すべて', language: '言語', category: 'カテゴリ', results: '件の検索結果',
@@ -17,7 +17,7 @@ const japanese = {
   openNew: '新しいタブで開く', fallback: 'メニューの翻訳がない箇所は日本語で表示されます。'
 };
 const english = {
-  newTab: 'New tab', close: 'Close tab', back: 'Back', forward: 'Forward', reload: 'Reload',
+  tabs: 'Tabs', go: 'Go', newTab: 'New tab', close: 'Close tab', back: 'Back', forward: 'Forward', reload: 'Reload',
   home: 'Home', address: 'Search or enter an address', mark: 'Bookmark', menu: 'Menu', history: 'History',
   bookmarks: 'Bookmarks', settings: 'Settings', search: 'Search', web: 'Web', all: 'All',
   language: 'Language', category: 'Category', results: 'search results', noResults: 'No matching pages.',
@@ -36,7 +36,10 @@ const defaults = { language: 'jp', theme: 'light', restore: true, device: 'deskt
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* Storage is optional. */ }
 const settings = { ...defaults, ...saved.settings };
-const initialView = new URLSearchParams(location.search).get('view');
+const launchParams = new URLSearchParams(location.search);
+const initialView = launchParams.get('view');
+document.body.dataset.ringSize = launchParams.get('size') === 'small' ? 'small' : 'regular';
+document.body.dataset.ringScale = launchParams.get('scale') === '1' ? 'native' : 'preview';
 if (['desktop', 'ring'].includes(initialView)) settings.device = initialView;
 if (new URLSearchParams(location.search).get('lang') === 'sv') settings.language = 'sv';
 if (!Object.hasOwn(locale, settings.language)) settings.language = defaults.language;
@@ -49,6 +52,11 @@ const screen = document.querySelector('#screen');
 const address = document.querySelector('#address');
 const suggestions = document.querySelector('#suggestions');
 const menu = document.querySelector('#menu');
+const devicePanel = document.querySelector('#device-panel');
+const deviceSearch = document.querySelector('#device-search');
+const deviceControls = document.querySelector('#device-controls');
+const addressForm = document.querySelector('#address-form');
+const tabStrip = document.querySelector('.tab-strip');
 let selected = -1;
 let cleanup = null;
 let renderVersion = 0;
@@ -154,7 +162,8 @@ function homePage() {
   return '<div class="home-shell"><section class="home-hero">' +
     '<div class="home-copy"><div class="maker">MONSANPAS <span>·</span> 大紗機山</div><h1>Diijang<span>.</span></h1>' +
     '<p class="brand-reading">' + (settings.language === 'en' ? 'Diijang' : 'ディーヤング') + ' <span>／</span> 学日 <span>·</span> dhí ján</p>' +
-    searchForm() + '<div class="search-provider">' + anchor(SEARCH, '恒宮紗 <span>HENGONSHA</span>') + '</div></div>' +
+    searchForm() + '<button class="ring-home-search" id="ring-home-search" type="button">' + esc(t('search')) +
+    '</button><div class="search-provider">' + anchor(SEARCH, '恒宮紗 <span>HENGONSHA</span>') + '</div></div>' +
     '<div class="orbital" aria-hidden="true"><div class="globe"></div><div class="orbit one"></div><div class="orbit two"></div><div class="orbit three"></div><span class="star star-one"></span><span class="star star-two"></span><span class="star star-three"></span></div>' +
     '</section><section class="quick-section"><h2>' + t('shortcuts') + '</h2><div class="quick-grid">' +
     quickHosts.map((host, index) => {
@@ -279,10 +288,39 @@ function updateMark(url) {
   mark.textContent = marked ? '★' : '☆';
   mark.disabled = url.startsWith('diijang://');
   mark.setAttribute('aria-pressed', marked);
+  const deviceMark = document.querySelector('#device-mark');
+  deviceMark.disabled = mark.disabled;
+  deviceMark.setAttribute('aria-pressed', marked);
+}
+
+function showDevicePanel(panel = '') {
+  devicePanel.hidden = !panel;
+  deviceSearch.hidden = panel !== 'search';
+  deviceControls.hidden = panel !== 'menu';
+  screen.hidden = Boolean(panel);
+  document.querySelector('#device-panel-title').textContent = t(panel === 'search' ? 'search' : 'menu');
+  document.querySelector('#device-menu').setAttribute('aria-expanded', panel === 'menu');
+  document.querySelector('#device-address').setAttribute('aria-expanded', panel === 'search');
+  if (panel === 'search') {
+    devicePanel.scrollTop = 0;
+    address.focus();
+    address.select();
+  } else if (panel === 'menu') {
+    devicePanel.scrollTop = 0;
+    deviceControls.querySelector('button:not(:disabled)').focus({ preventScroll: true });
+  }
 }
 
 function applyDevice() {
   const ring = settings.device === 'ring';
+  if (ring && addressForm.parentElement !== deviceSearch) {
+    deviceSearch.append(addressForm);
+    document.querySelector('#device-tabs').append(tabStrip);
+  } else if (!ring && addressForm.parentElement === deviceSearch) {
+    document.querySelector('#device-toggle').before(addressForm);
+    document.querySelector('.chrome').prepend(tabStrip);
+  }
+  document.querySelector('#address-go').hidden = !ring;
   document.body.dataset.device = settings.device;
   document.querySelector('.device-status').hidden = !ring;
   document.querySelector('#device-dock').hidden = !ring;
@@ -304,6 +342,8 @@ async function render() {
   document.documentElement.lang = settings.language === 'sv' ? 'ja' : htmlLang[settings.language];
   document.documentElement.dataset.theme = settings.theme;
   applyDevice();
+  showDevicePanel();
+  document.querySelector('#device-title').textContent = url === HOME ? 'LUNADE' : titleFor(url);
   document.title = titleFor(url) + ' — Diijang';
   document.querySelectorAll('[data-label]').forEach(element => {
     const name = t(element.dataset.label);
@@ -320,6 +360,8 @@ async function render() {
   address.value = url === HOME ? '' : url;
   document.querySelector('#back').disabled = tabs[current].cursor === 0;
   document.querySelector('#forward').disabled = tabs[current].cursor === tabs[current].entries.length - 1;
+  document.querySelector('#device-back').disabled = document.querySelector('#back').disabled;
+  document.querySelector('#device-forward').disabled = document.querySelector('#forward').disabled;
   updateMark(url);
   drawTabs();
   const internal = {
@@ -382,6 +424,10 @@ address.addEventListener('compositionend', showSuggestions);
 address.addEventListener('blur', hideSuggestions);
 address.addEventListener('keydown', event => {
   if (event.isComposing) return;
+  if (event.key === 'Escape' && settings.device === 'ring' && suggestions.hidden) {
+    showDevicePanel();
+    document.querySelector('#device-address').focus();
+  }
   if (event.key === 'Escape' && !suggestions.hidden) {
     event.stopPropagation();
     hideSuggestions();
@@ -452,6 +498,7 @@ function changeDevice(view) {
   else url.searchParams.delete('view');
   window.history.replaceState(null, '', url);
   applyDevice();
+  showDevicePanel();
   if (view === 'ring') screen.scrollTop = scrollPosition;
   else window.scrollTo(0, scrollPosition);
   persist();
@@ -480,10 +527,21 @@ document.addEventListener('click', event => {
     render();
   }
   const actions = {
-    'new-tab': () => { navigate(HOME, { newTab: true }); address.focus(); },
-    'device-toggle': () => changeDevice(settings.device === 'ring' ? 'desktop' : 'ring'),
-    'try-ring': () => { changeDevice('ring'); document.querySelector('#device-toggle').focus(); },
-    'device-address': () => { address.focus(); address.select(); },
+    'new-tab': () => {
+      navigate(HOME, { newTab: true });
+      if (settings.device === 'ring') showDevicePanel('search');
+      else address.focus();
+    },
+    'device-toggle': () => { changeDevice('ring'); document.querySelector('#device-address').focus(); },
+    'try-ring': () => { changeDevice('ring'); document.querySelector('#device-address').focus(); },
+    'device-desktop': () => { changeDevice('desktop'); document.querySelector('#device-toggle').focus(); },
+    'device-address': () => showDevicePanel(deviceSearch.hidden ? 'search' : ''),
+    'ring-home-search': () => showDevicePanel('search'),
+    'device-menu': () => showDevicePanel(deviceControls.hidden ? 'menu' : ''),
+    'device-back': () => step(-1),
+    'device-forward': () => step(1),
+    'device-reload': () => { render(); screen.focus(); },
+    'device-mark': () => document.querySelector('#mark').click(),
     home: () => navigate(HOME), back: () => step(-1), forward: () => step(1), reload: render,
     'clear-history': () => { history = []; render(); },
     mark: () => {
@@ -509,8 +567,11 @@ document.addEventListener('keydown', event => {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.isComposing) return;
   if (event.key.toLowerCase() === 'l') {
     event.preventDefault();
-    address.focus();
-    address.select();
+    if (settings.device === 'ring') showDevicePanel('search');
+    else {
+      address.focus();
+      address.select();
+    }
   }
 });
 
